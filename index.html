@@ -25,6 +25,7 @@ header img{height:58px;display:block}
 nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 nav a{text-decoration:none;color:var(--t);font-weight:600;font-size:15px}
 nav a:hover{color:var(--g)}
+nav a.nav-cmd{background:#1fa855;color:#fff;padding:2px 12px;border-radius:8px}
 .hero{background:linear-gradient(135deg,var(--gl),#fff 70%);padding:64px 0 56px}
 .hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;max-width:760px}
 .hero p{font-size:19px;color:var(--m);margin:16px 0 28px;max-width:700px}
@@ -82,6 +83,7 @@ footer a{color:#fff}
 <header><div class="wrap">
   <a href="#"><img src="logo.png" alt="VRAICHAN"></a>
   <nav>
+    <a class="nav-cmd" href="https://vraichan.github.io/vraichan-app/">Commander</a>
     <a href="#btp">Matériaux BTP</a>
     <a href="#frais">Produits frais</a>
     <a href="#appli">Appli</a>
@@ -94,7 +96,8 @@ footer a{color:#fff}
   <h1>Vos matériaux de chantier et vos produits frais, livrés au bon prix.</h1>
   <p>VRAICHAN SARL, grossiste et distributeur à Abidjan : ciment, fer à béton, peinture, et produits frais pour la grande distribution.</p>
   <div class="btns">
-    <a class="btn wa" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis.">Demander un devis sur WhatsApp</a>
+    <a class="btn wa" href="https://vraichan.github.io/vraichan-app/">Commander en ligne</a>
+    <a class="btn out" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis.">Demander un devis sur WhatsApp</a>
     <a class="btn tel" href="tel:+2252722498231">Appeler le 27 22 49 82 31</a>
   </div>
   <div class="phones">
@@ -121,12 +124,12 @@ footer a{color:#fff}
   <h2>Matériaux BTP</h2>
   <p class="lead">Nous approvisionnons les chantiers, les entreprises de BTP, les quincailleries et les particuliers en matériaux de fabrication locale.</p>
   <div class="grid">
-    <div class="card"><span class="tag">Dès 10 tonnes</span><h3>Ciment Bélier (LafargeHolcim)</h3>
+    <div class="card"><span class="tag">Dès 20 t livrées</span><h3>Ciment Bélier (LafargeHolcim)</h3>
       <ul><li><b>Fangah</b> : maçonnerie</li><li><b>Extra</b> : béton armé</li><li><b>SuperBric</b> : haute résistance, sur commande</li></ul>
       <p style="margin-top:8px">Livré sur chantier à Abidjan. Prix sur demande, garantis par devis.</p></div>
-    <div class="card"><span class="tag">Dès 10 tonnes</span><h3>Ciment Dangote</h3>
+    <div class="card"><span class="tag">Dès 20 t livrées</span><h3>Ciment Dangote</h3>
       <ul><li><b>CPJ 32.5R</b> : maçonnerie, enduits. <b>79 000 F la tonne</b> (3 950 F le sac)</li><li><b>CPJ 42.5N</b> : béton, dalles, poteaux. <b>85 000 F la tonne</b> (4 250 F le sac)</li><li><b>CPA 42.5R</b> : béton, prise rapide. Sur devis</li></ul>
-      <p style="margin-top:8px">Sac de 50 kg. Prix livré à Abidjan pour un camion complet de 40 t ; en dessous de 40 t, 3 000 F de plus par tonne.</p></div>
+      <p style="margin-top:8px">Sac de 50 kg. Prix livré à Abidjan pour un camion complet de 40 t ; en dessous de 40 t, 3 000 F de plus par tonne. Minimum 20 t livrées, ou 10 t si vous venez avec votre camion.</p></div>
     <div class="card"><h3>Fer à béton Fer Ivoire</h3><ul><li>FE400 et FE500</li><li>Toutes sections, barres de 12 m</li><li>Livré sur chantier à Abidjan</li><li>Sur devis</li></ul></div>
     <div class="card"><h3>Peinture Logis</h3><ul><li>Eco, Mat, Enduit, Laque, Grès</li><li>Tarifs quincailliers et demi-grossistes</li><li>Pack rénovation</li></ul></div>
     <div class="card"><span class="tag">Prix indicatifs</span><h3>Sable et gravier</h3>
@@ -139,7 +142,8 @@ footer a{color:#fff}
   </div>
   <div class="cond"><b>Conditions :</b> paiement à la commande ou acompte, facture normalisée FNE. Délai de paiement au cas par cas pour les grandes entreprises.</div>
   <div class="btns" style="margin-top:22px">
-    <a class="btn wa" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis%20mat%C3%A9riaux%20BTP.">Recevoir un devis en 24 h</a>
+    <a class="btn wa" href="https://vraichan.github.io/vraichan-app/">Commander en ligne</a>
+    <a class="btn out" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis%20mat%C3%A9riaux%20BTP.">Recevoir un devis en 24 h</a>
     <a class="btn out" href="#contact">Remplir le formulaire</a>
   </div>
 </div></section>
@@ -231,7 +235,7 @@ document.getElementById('f').addEventListener('submit',function(e){
   e.preventDefault();
   var v=function(id){return document.getElementById(id).value.trim()};
   var t='Bonjour VRAICHAN,\nNom : '+v('nom')+'\nEntreprise : '+v('ent')+'\nTéléphone : '+v('tel')+'\nProduit : '+v('prod')+'\nQuantité : '+v('qte')+'\nLivraison : '+v('lieu')+'\n'+v('msg');
-  window.open('https://wa.me/2250758866886?text='+encodeURIComponent(t),'_blank');
+  window.location.href='https://wa.me/2250758866886?text='+encodeURIComponent(t);
 });
 </script>
 </body>
