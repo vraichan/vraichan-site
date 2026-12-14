@@ -126,7 +126,7 @@
       if (!$("lignes").children.length) ajouterLigne();
     }
     $("infos-paiement").innerHTML = C.PAIEMENT_ACTIF
-      ? "Payez en ligne avec le bouton « Payer » de chaque commande, ou par chèque / virement à l'ordre de VRAICHAN SARL. Indiquez toujours la référence de commande."
+      ? "Payez avec le bouton « Payer avec Wave » des commandes réglées par Wave. Virement et chèque : au nom de VRAICHAN SARL, avec la référence de commande ; VRAICHAN valide l'encaissement à réception."
       : "Pour payer : Wave ou virement au nom de VRAICHAN SARL, ou chèque à l'ordre de VRAICHAN SARL, en indiquant la référence de la commande. Envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.";
     historique();
   }
@@ -149,6 +149,15 @@
       return { code: d.querySelector(".l-p").value, qte: Number(d.querySelector(".l-q").value) };
     }).filter(function (l) { return l.qte > 0; });
   }
+  var REG = { wave: "Wave", virement: "Virement bancaire", cheque: "Chèque", especes: "Espèces" };
+  function aideReglement() {
+    var v = $("reglement").value, t;
+    if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Paiement Wave au nom de VRAICHAN SARL ; envoyez la preuve sur WhatsApp avec la référence.";
+    else if (v === "virement") t = "Virement au nom de VRAICHAN SARL" + (C.RIB ? " – RIB : " + C.RIB : " (RIB envoyé par VRAICHAN sur WhatsApp)") + ". Indiquez la référence de commande. Encaissement validé par VRAICHAN à réception.";
+    else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis à la livraison ou au dépôt. Encaissement validé par VRAICHAN.";
+    $("aide-reglement").textContent = t;
+  }
+  $("reglement").onchange = aideReglement; aideReglement();
   function totalEstime() {
     var t = lignes().reduce(function (s, l) { var p = produits.find(function (x) { return x.code === l.code; }); return s + (p ? p.prix * l.qte : 0); }, 0);
     $("total").textContent = F(t);
@@ -159,13 +168,13 @@
     var ls = lignes();
     if (!ls.length) { msg("m-commande", "Indiquez au moins une quantité."); return; }
     msg("m-commande", "Envoi…", true);
-    var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: $("lieu").value });
+    var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: $("lieu").value, p_reglement: $("reglement").value });
     if (r.error) { msg("m-commande", r.error.message); return; }
     var c = r.data[0];
     msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison.", true);
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
-      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + "\nLivraison : " + $("lieu").value), "_blank");
+      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + $("lieu").value), "_blank");
     $("lignes").innerHTML = ""; ajouterLigne(); totalEstime();
     charger();
   };
@@ -178,9 +187,9 @@
     $("t-commandes").innerHTML = cs.length ? cs.map(function (c) {
       var reste = c.total - c.montant_paye;
       var retard = c.mode === "credit" && reste > 0 && c.echeance && c.echeance < auj && c.statut !== "annulee";
-      var payer = C.PAIEMENT_ACTIF && reste > 0 && c.statut !== "annulee"
+      var payer = C.PAIEMENT_ACTIF && (c.reglement || "wave") === "wave" && reste > 0 && c.statut !== "annulee"
         ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : "";
-      return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
+      return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (REG[c.reglement] || "") + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
         c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
         "</td><td>" + (reste > 0 ? F(reste) : "Payé") + "</td><td>" + (c.echeance ? D(c.echeance) : "–") + "</td><td><span class='badge " +
         (retard ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) + "</span></td><td>" + payer + "</td></tr>";

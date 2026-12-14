@@ -6,7 +6,7 @@
   var D = function (s) { return s ? new Date(s).toLocaleDateString("fr-FR") : "–"; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var LIB = { en_attente: "En attente", valide: "Validé", refuse: "Refusé", bloque: "Bloqué", nouvelle: "Reçue",
-    confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", credit: "Crédit", comptant: "Comptant" };
+    confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", credit: "Crédit", comptant: "Comptant", wave: "Wave", virement: "Virement", cheque: "Chèque", especes: "Espèces" };
   function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
   function voir(v) { ["v-connexion", "v-gestion", "v-config"].forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
 
@@ -57,15 +57,18 @@
     $("k-retard").textContent = F(ouverts.filter(enRetard).reduce(function (s, c) { return s + reste(c); }, 0));
   }
 
+  function comptantPayees(id) {
+    return commandes.filter(function (c) { return c.client_id === id && c.mode === "comptant" && c.statut !== "annulee" && reste(c) <= 0; }).length;
+  }
   function tableClients() {
     $("t-clients").innerHTML = clients.length ? clients.map(function (c) {
       return "<tr data-id='" + c.id + "'><td><b>" + esc(c.raison_sociale) + "</b><br><span class='muted'>" + esc(c.type_client) +
         " · RCCM " + esc(c.rccm || "–") + " · NCC " + esc(c.ncc || "–") + "<br>" + esc(c.commune || "") + " " + esc(c.quartier || "") +
-        (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "</span></td><td>" + esc(c.contact_nom) + "<br>" +
+        (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "<br><b>Commandes payées comptant : " + comptantPayees(c.id) + " / 2</b></span></td><td>" + esc(c.contact_nom) + "<br>" +
         "<a href='tel:" + esc(c.telephone) + "'>" + esc(c.telephone) + "</a><br><span class='muted'>" + esc(c.email || "") + "</span></td>" +
         "<td><select class='c-s'>" + ["en_attente", "valide", "refuse", "bloque"].map(function (s) {
           return "<option value='" + s + "'" + (s === c.statut ? " selected" : "") + ">" + LIB[s] + "</option>"; }).join("") + "</select></td>" +
-        "<td><input class='c-p' type='number' min='0' step='50000' value='" + c.plafond_credit + "'></td>" +
+        "<td><input class='c-p' type='number' min='0' step='50000' value='" + c.plafond_credit + "'><br><input class='c-g' placeholder='Chèque de garantie (n°, banque) si > 2 M' value='" + esc(c.cheque_garantie || "") + "'></td>" +
         "<td><input class='c-d' type='number' min='0' max='90' value='" + c.delai_jours + "' style='width:70px'></td>" +
         "<td><textarea class='c-n' rows='2'>" + esc(c.note_interne || "") + "</textarea></td>" +
         "<td><button class='btn v p c-ok'>Enregistrer</button></td></tr>";
@@ -75,7 +78,7 @@
         var tr = b.closest("tr");
         var r = await sb.rpc("valider_client", { p_client: tr.dataset.id, p_statut: tr.querySelector(".c-s").value,
           p_plafond: Number(tr.querySelector(".c-p").value || 0), p_delai: Number(tr.querySelector(".c-d").value || 0),
-          p_note: tr.querySelector(".c-n").value });
+          p_note: tr.querySelector(".c-n").value, p_cheque: tr.querySelector(".c-g").value });
         msg("m-gestion", r.error ? r.error.message : "Client enregistré.", !r.error);
         if (!r.error) charger();
       };
@@ -93,7 +96,7 @@
       if (c.statut === "nouvelle") act += "<button class='btn v p' data-s='confirmee'>Confirmer</button> ";
       if (c.statut === "nouvelle" || c.statut === "confirmee") act += "<button class='btn l p' data-s='livree'>Livrée</button> <button class='btn l p' data-s='annulee'>Annuler</button> ";
       if (r > 0 && c.statut !== "annulee") act += "<button class='btn o p' data-pay='1'>Paiement reçu</button>";
-      return "<tr data-id='" + c.id + "' data-reste='" + r + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + D(c.cree_le) +
+      return "<tr data-id='" + c.id + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
         "</span></td><td>" + esc(nomClient(c.client_id)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
         c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
         "</td><td>" + (r > 0 ? F(r) : "Payé") + "</td><td>" + D(c.echeance) + "</td><td><span class='badge " + (enRetard(c) ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) +
@@ -110,7 +113,7 @@
       b.onclick = async function () {
         var tr = b.closest("tr");
         var m = prompt("Montant reçu (reste " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
-        var moyen = prompt("Moyen : especes, cheque, virement, wave, orange_money…", "wave"); if (!moyen) return;
+        var moyen = prompt("Moyen : wave, virement, cheque, especes", tr.dataset.reg || "wave"); if (!moyen) return;
         var ref = prompt("Référence (n° de chèque, ID transaction…)", "") || "";
         var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: moyen.trim(), p_ref: ref });
         msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();

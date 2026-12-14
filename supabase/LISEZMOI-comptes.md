@@ -33,3 +33,17 @@
 - L'échéance démarre à la livraison (bouton « Livrée ») : date de livraison + délai du client.
 - Une seule échéance dépassée bloque toute nouvelle commande à crédit jusqu'au paiement.
 - Un paiement en ligne n'est compté qu'après confirmation signée de l'opérateur.
+
+## Règles de crédit validées le 14/12/2026 (appliquées par la base)
+1. Compte ouvert à 0 F de crédit ; dossier vérifié (RCCM, DFE, CNI du gérant).
+2. Pas de crédit avant 2 commandes payées comptant ; premier plafond 1 000 000 F au plus.
+3. Paiement 7 jours après livraison (échéance calculée à « Livrée »).
+4. Plafond au-delà de 2 000 000 F : chèque de garantie obligatoire (champ dans la page de gestion).
+5. Crédit bloqué dès le 1er jour de retard ; toute commande refusée à 15 jours de retard.
+6. Crédit total de tous les clients limité à 5 000 000 F.
+Les seuils sont dans la table `parametres` (modifiables seulement depuis Supabase > SQL Editor).
+
+## Moyens de règlement
+Wave (bouton « Payer avec Wave » une fois le compte marchand branché), virement bancaire et chèque à l'ordre de VRAICHAN SARL.
+Le client choisit son moyen à la commande. Virement et chèque sont encaissés à la main : bouton « Paiement reçu » dans la page de gestion.
+Pour afficher le RIB aux clients, le mettre dans `RIB` de `js/config-comptes.js` (un RIB n'est pas secret, mais c'est au gérant de décider de l'afficher).

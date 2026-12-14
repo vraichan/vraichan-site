@@ -98,6 +98,11 @@
           <div><label for="mode">Paiement</label>
             <select id="mode"><option value="comptant">Comptant (à la commande ou à la livraison)</option><option value="credit">Sur ma ligne de crédit</option></select></div>
         </div>
+        <div class="deux">
+          <div><label for="reglement">Je règle par</label>
+            <select id="reglement"><option value="wave">Wave</option><option value="virement">Virement bancaire</option><option value="cheque">Chèque</option></select></div>
+          <div><p class="muted" id="aide-reglement"></p></div>
+        </div>
         <p><b>Total estimé : <span id="total">0 F</span></b> <span class="muted">— prix livrés, recalculés par VRAICHAN à la validation.</span></p>
         <p class="muted">Fer à béton, peinture et autres produits : sur devis, par <a href="https://wa.me/2250758866886">WhatsApp</a>.</p>
         <button class="btn v" type="submit">Passer la commande</button>

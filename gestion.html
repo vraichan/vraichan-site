@@ -34,13 +34,21 @@
     <div class="chiffres">
       <div class="chiffre"><small>Demandes à traiter</small><b id="k-attente">–</b></div>
       <div class="chiffre"><small>Crédit accordé (plafonds)</small><b id="k-plafonds">–</b></div>
-      <div class="chiffre"><small>Crédit en cours</small><b id="k-encours">–</b></div>
+      <div class="chiffre"><small>Crédit en cours (max 5 000 000 F)</small><b id="k-encours">–</b></div>
       <div class="chiffre"><small>Dont en retard</small><b id="k-retard">–</b></div>
     </div>
 
+    <div class="alerte o"><b>Règles de crédit VRAICHAN</b> (appliquées automatiquement) :
+      1. À l'ouverture, plafond 0 F ; dossier vérifié (RCCM, DFE, CNI du gérant).
+      2. Premier crédit 1 000 000 F au plus, après 2 commandes payées comptant.
+      3. Paiement 7 jours après livraison.
+      4. Au-delà de 2 000 000 F : chèque de garantie à noter.
+      5. Crédit bloqué dès le 1er jour de retard ; compte suspendu à 15 jours.
+      6. Crédit total tous clients : 5 000 000 F au départ.
+      Règlements acceptés : Wave, virement, chèque (virement et chèque validés ici avec « Paiement reçu »).</div>
     <h2>Clients</h2>
     <div class="carte tab-scroll">
-      <table><thead><tr><th>Client</th><th>Contact</th><th>Statut</th><th>Plafond (F)</th><th>Délai (j)</th><th>Note interne</th><th></th></tr></thead>
+      <table><thead><tr><th>Client</th><th>Contact</th><th>Statut</th><th>Plafond (F) et garantie</th><th>Délai (j)</th><th>Note interne</th><th></th></tr></thead>
       <tbody id="t-clients"></tbody></table>
     </div>
 
