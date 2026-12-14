@@ -35,23 +35,23 @@ Deno.serve(async (req) => {
   const { commande_id, montant, retour } = await req.json().catch(() => ({}));
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  // 2. La commande doit appartenir au client et avoir un reste à payer
-  const { data: c } = await admin.from("commandes").select("*").eq("id", commande_id).eq("client_id", u.user.id).maybeSingle();
+  // 2. La commande doit appartenir au client (compte validé) et avoir un reste à payer : contrôlé par la base
+  const { data: cl } = await admin.from("clients").select("*").eq("user_id", u.user.id).maybeSingle();
+  const { data: c } = cl ? await admin.from("commandes").select("*").eq("id", commande_id).eq("client_id", cl.id).maybeSingle() : { data: null };
   if (!c || c.statut === "annulee") return json({ erreur: "Commande introuvable" }, 404);
-  const reste = Number(c.total) - Number(c.montant_paye);
+  const { data: paye } = await admin.rpc("paye_commande", { p_commande: c.id });
+  const reste = Number(c.montant_total) - Number(paye ?? 0);
   let m = Math.round(Number(montant ?? reste));
   if (fournisseur === "cinetpay") m = Math.floor(m / 5) * 5; // CinetPay : multiple de 5
   if (!(m > 0 && m <= reste)) return json({ erreur: "Montant invalide" }, 400);
 
-  const { data: cl } = await admin.from("clients").select("*").eq("id", u.user.id).single();
   const base = typeof retour === "string" && RETOURS_OK.some((p) => retour.startsWith(p))
     ? retour.split("?")[0] : "https://vraichan.com/compte.html";
 
   // 3. On note le paiement « en cours » ; il ne passera « reçu » que sur confirmation de l'opérateur (webhook)
-  const { data: pa, error } = await admin.from("paiements")
-    .insert({ commande_id: c.id, client_id: c.client_id, montant: m, moyen: fournisseur, statut: "en_cours" })
-    .select().single();
-  if (error) return json({ erreur: "Enregistrement impossible" }, 500);
+  const { data: pid, error } = await admin.rpc("creer_paiement_en_ligne", { p_user: u.user.id, p_commande: c.id, p_montant: m });
+  if (error || !pid) return json({ erreur: "Enregistrement impossible" }, 500);
+  const pa = { id: pid as string };
 
   try {
     if (fournisseur === "wave") {
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       });
       const d = await r.json();
       if (!r.ok || !d.wave_launch_url) throw new Error(JSON.stringify(d));
-      await admin.from("paiements").update({ fournisseur_ref: d.id }).eq("id", pa.id);
+      await admin.rpc("paiement_en_ligne_ref", { p_paiement: pa.id, p_ref: d.id });
       return json({ url: d.wave_launch_url });
     }
 
@@ -76,14 +76,14 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         apikey: Deno.env.get("CINETPAY_APIKEY"), site_id: Deno.env.get("CINETPAY_SITE_ID"),
         transaction_id: pa.id, amount: m, currency: "XOF",
-        description: `Commande ${c.ref} VRAICHAN`.replace(/[#/$_&]/g, " "),
+        description: `Commande ${c.numero} VRAICHAN`.replace(/[#/$_&]/g, " "),
         notify_url: `${url}/functions/v1/paiement-webhook`,
         return_url: `${base}?paiement=ok`, channels: "ALL", lang: "fr",
-        customer_name: cl?.contact_nom ?? "", customer_surname: cl?.raison_sociale ?? "",
+        customer_name: cl?.nom_contact ?? "", customer_surname: cl?.raison_sociale ?? "",
         customer_phone_number: cl?.telephone ?? "", customer_email: cl?.email ?? u.user.email ?? "",
         customer_address: cl?.quartier ?? "Abidjan", customer_city: cl?.commune ?? "Abidjan",
         customer_country: "CI", customer_state: "CI", customer_zip_code: "00225",
-        metadata: c.ref,
+        metadata: c.numero,
       }),
     });
     const d = await r.json();
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     return json({ url: d.data.payment_url });
   } catch (e) {
     console.error("Erreur opérateur", e);
-    await admin.from("paiements").update({ statut: "echoue" }).eq("id", pa.id);
+    await admin.from("paiements_en_ligne").update({ statut: "echoue" }).eq("id", pa.id);
     return json({ erreur: "L'opérateur de paiement n'a pas répondu" }, 502);
   }
 });

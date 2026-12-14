@@ -8,13 +8,13 @@
 ## Brancher la base (une fois, gratuit, ~15 min) – à faire par le gérant
 1. Créer un compte sur supabase.com (bouton « Continue with GitHub » avec le compte GitHub **vraichan**).
 2. New project : nom `vraichan`, région la plus proche (Europe), mot de passe de base à garder.
-3. SQL Editor > New query : coller tout `supabase/schema.sql` > Run.
+3. SQL Editor > New query : coller tout `supabase/comptes-pro.sql` > Run. Ce fichier s'ajoute à la base VRAICHAN existante (clients, commandes, lignes_commande, paiements, produits, equipe) : il ajoute des colonnes, des vues et des fonctions, sans supprimer ni modifier de données. Il peut être relancé.
 4. Authentication > Providers > Email : désactiver « Confirm email » (VRAICHAN valide chaque compte à la main).
 5. Authentication > URL Configuration : Site URL = `https://vraichan.com`.
 6. Project Settings > API : copier **Project URL** et la clé **anon public** dans `js/config-comptes.js`.
    Ne jamais copier la clé `service_role` dans le site.
 7. Créer votre propre compte sur vraichan.com/compte.html avec contact@vraichan.com, puis dans SQL Editor :
-   `insert into public.admins (user_id) select id from auth.users where email = 'contact@vraichan.com';`
+   `insert into public.equipe (user_id, nom, role) select id, 'Nice (gérant)', 'gerant' from auth.users where email = 'contact@vraichan.com' on conflict (user_id) do update set role = 'gerant';` (seul le rôle « gerant » peut fixer un plafond de crédit)
 
 ## Brancher le paiement (quand le compte marchand est ouvert)
 1. Edge Functions : créer `paiement` et `paiement-webhook` avec le code des dossiers `supabase/functions/…`
@@ -29,7 +29,9 @@
 ## Comment marche le crédit
 - Un compte est créé « en attente », plafond 0 F. Aucun crédit n'est accordé automatiquement.
 - Le client commande à crédit seulement si : compte validé, aucune échéance dépassée, et total ≤ crédit disponible.
-- Le total est recalculé par la base à partir des prix de la table `produits` (le client ne peut pas le modifier).
+- Le total est recalculé par la base à partir des prix de la table `produits` (le client ne peut pas le modifier). Seuls les produits cochés « commandable en ligne » (colonne `commande_pro`) et ayant un prix peuvent être commandés depuis l'espace client ; au départ, les 4 lignes de ciment Dangote aux prix du 14/12/2026.
+- Une commande d'un compte pro arrive dans `commandes` avec le statut « devis » et le canal « site », ses lignes dans `lignes_commande` ; les paiements dans `paiements` ; les paiements Wave en attente dans `paiements_en_ligne`.
+- Un client ne peut pas créer lui-même une commande à crédit directement dans la table : seulement par l'espace client, qui applique les règles.
 - L'échéance démarre à la livraison (bouton « Livrée ») : date de livraison + délai du client.
 - Une seule échéance dépassée bloque toute nouvelle commande à crédit jusqu'au paiement.
 - Un paiement en ligne n'est compté qu'après confirmation signée de l'opérateur.

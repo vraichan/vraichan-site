@@ -5,7 +5,7 @@
   var F = function (n) { return Math.round(n || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " F"; };
   var D = function (s) { return s ? new Date(s).toLocaleDateString("fr-FR") : "–"; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var LIB = { en_attente: "En attente", valide: "Validé", refuse: "Refusé", bloque: "Bloqué", nouvelle: "Reçue",
+  var LIB = { en_attente: "En attente", valide: "Validé", suspendu: "Suspendu", nouvelle: "Reçue",
     confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", credit: "Crédit", comptant: "Comptant", wave: "Wave", virement: "Virement", cheque: "Chèque", especes: "Espèces" };
   function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
   function voir(v) { ["v-connexion", "v-gestion", "v-config"].forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
@@ -34,14 +34,14 @@
     var s = await sb.auth.getSession();
     if (!s.data.session) { voir("v-connexion"); return; }
     $("lien-deco").classList.remove("cache");
-    var a = await sb.from("admins").select("user_id").maybeSingle();
+    var a = await sb.rpc("est_equipe");
     if (!a.data) { voir("v-connexion"); msg("m-connexion", "Ce compte n'a pas l'accès gestion VRAICHAN."); return; }
     voir("v-gestion");
-    var r1 = await sb.rpc("liste_clients");
+    var r1 = await sb.rpc("liste_clients_pro");
     clients = r1.data || [];
-    var r2 = await sb.from("commandes").select("*").order("cree_le", { ascending: false }).limit(500);
+    var r2 = await sb.from("commandes_pro").select("*").order("cree_le", { ascending: false }).limit(500);
     commandes = r2.data || [];
-    var r3 = await sb.from("produits").select("*").order("ordre");
+    var r3 = await sb.from("produits_pro").select("*").order("ordre");
     tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres();
   }
 
@@ -66,7 +66,7 @@
         " · RCCM " + esc(c.rccm || "–") + " · NCC " + esc(c.ncc || "–") + "<br>" + esc(c.commune || "") + " " + esc(c.quartier || "") +
         (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "<br><b>Commandes payées comptant : " + comptantPayees(c.id) + " / 2</b></span></td><td>" + esc(c.contact_nom) + "<br>" +
         "<a href='tel:" + esc(c.telephone) + "'>" + esc(c.telephone) + "</a><br><span class='muted'>" + esc(c.email || "") + "</span></td>" +
-        "<td><select class='c-s'>" + ["en_attente", "valide", "refuse", "bloque"].map(function (s) {
+        "<td><select class='c-s'>" + ["en_attente", "valide", "suspendu"].map(function (s) {
           return "<option value='" + s + "'" + (s === c.statut ? " selected" : "") + ">" + LIB[s] + "</option>"; }).join("") + "</select></td>" +
         "<td><input class='c-p' type='number' min='0' step='50000' value='" + c.plafond_credit + "'><br><input class='c-g' placeholder='Chèque de garantie (n°, banque) si > 2 M' value='" + esc(c.cheque_garantie || "") + "'></td>" +
         "<td><input class='c-d' type='number' min='0' max='90' value='" + c.delai_jours + "' style='width:70px'></td>" +
@@ -123,16 +123,18 @@
 
   function tableProduits(ps) {
     $("t-produits").innerHTML = ps.map(function (p) {
-      return "<tr data-code='" + esc(p.code) + "'><td>" + esc(p.libelle) + "<br><span class='muted'>" + esc(p.code) + "</span></td>" +
-        "<td><input class='p-p' type='number' min='0' step='500' value='" + p.prix + "'></td><td>" + p.qte_min + " " + esc(p.unite) + "</td>" +
+      return "<tr data-code='" + esc(p.code) + "'><td>" + esc(p.libelle) + "<br><span class='muted'>" + esc([p.categorie, p.famille, p.marque].filter(Boolean).join(" · ")) + "</span></td>" +
+        "<td><input class='p-p' type='number' min='0' step='500' value='" + (p.prix == null ? "" : p.prix) + "' placeholder='sur devis'></td><td>" + p.qte_min + " " + esc(p.unite) + "</td>" +
         "<td><input class='p-a' type='checkbox'" + (p.actif ? " checked" : "") + " style='width:auto'></td>" +
+        "<td><input class='p-c' type='checkbox'" + (p.commande_pro ? " checked" : "") + " style='width:auto'></td>" +
         "<td><button class='btn v p'>Enregistrer</button></td></tr>";
     }).join("");
     document.querySelectorAll("#t-produits button").forEach(function (b) {
       b.onclick = async function () {
-        var tr = b.closest("tr");
-        var r = await sb.from("produits").update({ prix: Number(tr.querySelector(".p-p").value), actif: tr.querySelector(".p-a").checked }).eq("code", tr.dataset.code);
-        msg("m-gestion", r.error ? r.error.message : "Prix enregistré.", !r.error);
+        var tr = b.closest("tr"), v = tr.querySelector(".p-p").value;
+        var r = await sb.rpc("maj_produit_pro", { p_code: tr.dataset.code, p_prix: v === "" ? null : Number(v),
+          p_actif: tr.querySelector(".p-a").checked, p_pro: tr.querySelector(".p-c").checked });
+        msg("m-gestion", r.error ? r.error.message : "Produit enregistré.", !r.error);
       };
     });
   }

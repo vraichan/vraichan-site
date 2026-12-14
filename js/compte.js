@@ -9,7 +9,7 @@
   function voir(v) { VUES.forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
   function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
   function wa(t) { return "https://wa.me/" + C.WHATSAPP + "?text=" + encodeURIComponent(t); }
-  var LIB = { en_attente: "En attente", valide: "Validé", refuse: "Refusé", bloque: "Bloqué", nouvelle: "Reçue",
+  var LIB = { en_attente: "En attente", valide: "Validé", suspendu: "Suspendu", nouvelle: "Reçue",
     confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", en_cours: "En cours", reussi: "Reçu", echoue: "Échoué",
     credit: "Crédit", comptant: "Comptant" };
 
@@ -108,9 +108,7 @@
       voir("v-attente");
       $("attente-texte").innerHTML = moi.statut === "en_attente"
         ? "<h2>Demande reçue</h2><p>Merci " + esc(moi.contact_nom) + ". VRAICHAN vérifie votre dossier (RCCM, pièce du gérant) et vous appelle au " + esc(moi.telephone) + ". Gardez ces documents à portée de main.</p>"
-        : moi.statut === "bloque"
-          ? "<h2>Compte suspendu</h2><p>Votre compte est suspendu. Contactez VRAICHAN pour le réactiver.</p>"
-          : "<h2>Demande non retenue</h2><p>Votre demande n'a pas été retenue pour l'instant. Contactez VRAICHAN pour en parler.</p>";
+        : "<h2>Compte suspendu</h2><p>Votre compte est suspendu pour l'instant. Contactez VRAICHAN pour en parler.</p>";
       $("wa-relance").href = wa("Bonjour VRAICHAN, je suis " + moi.contact_nom + " (" + moi.raison_sociale + "). Je vous écris au sujet de mon compte pro.");
       return;
     }
@@ -121,7 +119,7 @@
     $("k-delai").textContent = moi.delai_jours + " jours";
     $("alerte-retard").classList.toggle("cache", !moi.en_retard);
     if (!produits.length) {
-      var p = await sb.from("produits").select("*").eq("actif", true).order("ordre");
+      var p = await sb.from("produits_pro").select("*").eq("actif", true).eq("commande_pro", true).order("ordre");
       produits = p.data || [];
       if (!$("lignes").children.length) ajouterLigne();
     }
@@ -181,7 +179,7 @@
 
   // ---------- Historique et paiement ----------
   async function historique() {
-    var r = await sb.from("commandes").select("*").order("cree_le", { ascending: false }).limit(100);
+    var r = await sb.from("commandes_pro").select("*").order("cree_le", { ascending: false }).limit(100);
     var cs = r.data || [];
     var auj = new Date().toISOString().slice(0, 10);
     $("t-commandes").innerHTML = cs.length ? cs.map(function (c) {
@@ -196,7 +194,7 @@
     }).join("") : "<tr><td colspan='8' class='muted'>Aucune commande pour l'instant.</td></tr>";
     document.querySelectorAll("[data-payer]").forEach(function (b) { b.onclick = function () { payer(b.dataset.payer, Number(b.dataset.reste), b); }; });
 
-    var p = await sb.from("paiements").select("*").order("cree_le", { ascending: false }).limit(100);
+    var p = await sb.from("paiements_pro").select("*").order("cree_le", { ascending: false }).limit(100);
     var refs = {}; cs.forEach(function (c) { refs[c.id] = c.ref; });
     var ps = (p.data || []).filter(function (x) { return x.statut !== "en_cours"; });
     $("t-paiements").innerHTML = ps.length ? ps.map(function (x) {

@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       });
       if (error) { console.error(error); return ok("erreur", 500); }
     } else if (d?.data?.status === "REFUSED") {
-      await admin.from("paiements").update({ statut: "echoue" }).eq("id", trans).eq("statut", "en_cours");
+      await admin.from("paiements_en_ligne").update({ statut: "echoue" }).eq("id", trans).eq("statut", "en_cours");
     }
     return ok();
   }
