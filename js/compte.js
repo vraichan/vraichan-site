@@ -1,0 +1,221 @@
+/* Espace client VRAICHAN – ouverture de compte pro, ligne de crédit, commandes, paiements */
+(function () {
+  var C = window.VRAICHAN_COMPTES || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var F = function (n) { return Math.round(n || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " F"; };
+  var D = function (s) { return s ? new Date(s).toLocaleDateString("fr-FR") : "–"; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var VUES = ["v-accueil", "v-attente", "v-client", "v-config"];
+  function voir(v) { VUES.forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
+  function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
+  function wa(t) { return "https://wa.me/" + C.WHATSAPP + "?text=" + encodeURIComponent(t); }
+  var LIB = { en_attente: "En attente", valide: "Validé", refuse: "Refusé", bloque: "Bloqué", nouvelle: "Reçue",
+    confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", en_cours: "En cours", reussi: "Reçu", echoue: "Échoué",
+    credit: "Crédit", comptant: "Comptant" };
+
+  // Onglets
+  document.querySelectorAll(".onglets button").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll(".onglets button").forEach(function (x) { x.classList.toggle("actif", x === b); });
+      ["o-ouvrir", "o-connexion"].forEach(function (o) { $(o).classList.toggle("cache", o !== b.dataset.o); });
+    };
+  });
+
+  function fiche() {
+    return { raison: $("raison").value.trim(), type: $("type").value, rccm: $("rccm").value.trim(), ncc: $("ncc").value.trim(),
+      contact: $("contact").value.trim(), tel: $("tel").value.trim(), wa: $("wa").value.trim(), commune: $("commune").value.trim(),
+      quartier: $("quartier").value.trim(), besoin: $("besoin").value.trim(), mail: $("mail").value.trim() };
+  }
+  function texteDemande(f) {
+    return "Bonjour VRAICHAN, je demande l'ouverture d'un compte pro :\n- Raison sociale : " + f.raison +
+      "\n- Type : " + f.type + "\n- RCCM : " + (f.rccm || "–") + "\n- N° contribuable : " + (f.ncc || "–") +
+      "\n- Responsable : " + f.contact + "\n- Téléphone : " + f.tel + (f.wa ? "\n- WhatsApp : " + f.wa : "") +
+      "\n- Commune / quartier : " + f.commune + (f.quartier ? ", " + f.quartier : "") +
+      (f.besoin ? "\n- Besoin mensuel : " + f.besoin : "") + (f.mail ? "\n- E-mail : " + f.mail : "");
+  }
+
+  // ---------- Mode sans base (avant configuration Supabase) : la demande part par WhatsApp ----------
+  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) {
+    voir("v-accueil");
+    $("v-config").classList.remove("cache");
+    document.querySelector(".onglets").classList.add("cache");
+    $("mdp").removeAttribute("minlength");
+    $("bloc-identifiants").querySelector("div:last-child").classList.add("cache");
+    $("f-ouvrir").onsubmit = function (e) {
+      e.preventDefault();
+      window.location.href = wa(texteDemande(fiche()));
+    };
+    return;
+  }
+
+  var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+  var produits = [], moi = null;
+
+  // ---------- Inscription + demande ----------
+  $("f-ouvrir").onsubmit = async function (e) {
+    e.preventDefault();
+    var f = fiche();
+    if (!f.mail || $("mdp").value.length < 8) { msg("m-ouvrir", "Indiquez un e-mail et un mot de passe de 8 caractères minimum."); return; }
+    msg("m-ouvrir", "Envoi en cours…", true);
+    var s = await sb.auth.getSession();
+    if (!s.data.session) {
+      var r = await sb.auth.signUp({ email: f.mail, password: $("mdp").value });
+      if (r.error) { msg("m-ouvrir", r.error.message.indexOf("registered") >= 0 ? "Cet e-mail a déjà un compte : utilisez « J'ai déjà un compte »." : r.error.message); return; }
+      if (!r.data.session) { msg("m-ouvrir", "Confirmez votre e-mail (lien reçu), puis connectez-vous pour terminer la demande.", true); return; }
+    }
+    var q = await sb.rpc("demander_compte", { p_raison_sociale: f.raison, p_rccm: f.rccm, p_ncc: f.ncc, p_type: f.type,
+      p_contact: f.contact, p_telephone: f.tel, p_whatsapp: f.wa, p_commune: f.commune, p_quartier: f.quartier, p_besoin: f.besoin });
+    if (q.error) { msg("m-ouvrir", q.error.message); return; }
+    msg("m-ouvrir", "Demande enregistrée.", true);
+    // Prévenir VRAICHAN tout de suite
+    window.open(wa(texteDemande(f) + "\n(Demande enregistrée sur vraichan.com/compte.html)"), "_blank");
+    charger();
+  };
+
+  $("f-connexion").onsubmit = async function (e) {
+    e.preventDefault();
+    msg("m-connexion", "Connexion…", true);
+    var r = await sb.auth.signInWithPassword({ email: $("c-mail").value.trim(), password: $("c-mdp").value });
+    if (r.error) { msg("m-connexion", "E-mail ou mot de passe incorrect."); return; }
+    msg("m-connexion", "");
+    charger();
+  };
+  $("oubli").onclick = async function (e) {
+    e.preventDefault();
+    var m = $("c-mail").value.trim();
+    if (!m) { msg("m-connexion", "Saisissez d'abord votre e-mail."); return; }
+    var r = await sb.auth.resetPasswordForEmail(m, { redirectTo: location.href.split("#")[0] });
+    msg("m-connexion", r.error ? r.error.message : "Un lien de réinitialisation vous a été envoyé par e-mail.", !r.error);
+  };
+  $("lien-deco").onclick = async function (e) { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
+
+  // ---------- Chargement selon l'état du compte ----------
+  async function charger() {
+    var s = await sb.auth.getSession();
+    if (!s.data.session) { voir("v-accueil"); $("lien-deco").classList.add("cache"); return; }
+    $("lien-deco").classList.remove("cache");
+    $("bloc-identifiants").classList.add("cache");
+    var r = await sb.from("client_moi").select("*").maybeSingle();
+    moi = r.data;
+    if (!moi) {   // connecté mais fiche pas encore remplie
+      voir("v-accueil");
+      document.querySelector(".onglets").classList.add("cache");
+      $("o-connexion").classList.add("cache"); $("o-ouvrir").classList.remove("cache");
+      msg("m-ouvrir", "Complétez la fiche de votre entreprise pour envoyer la demande.", true);
+      return;
+    }
+    if (moi.statut !== "valide") {
+      voir("v-attente");
+      $("attente-texte").innerHTML = moi.statut === "en_attente"
+        ? "<h2>Demande reçue</h2><p>Merci " + esc(moi.contact_nom) + ". VRAICHAN vérifie votre dossier (RCCM, pièce du gérant) et vous appelle au " + esc(moi.telephone) + ". Gardez ces documents à portée de main.</p>"
+        : moi.statut === "bloque"
+          ? "<h2>Compte suspendu</h2><p>Votre compte est suspendu. Contactez VRAICHAN pour le réactiver.</p>"
+          : "<h2>Demande non retenue</h2><p>Votre demande n'a pas été retenue pour l'instant. Contactez VRAICHAN pour en parler.</p>";
+      $("wa-relance").href = wa("Bonjour VRAICHAN, je suis " + moi.contact_nom + " (" + moi.raison_sociale + "). Je vous écris au sujet de mon compte pro.");
+      return;
+    }
+    voir("v-client");
+    $("k-plafond").textContent = F(moi.plafond_credit);
+    $("k-encours").textContent = F(moi.encours);
+    $("k-dispo").textContent = F(moi.disponible);
+    $("k-delai").textContent = moi.delai_jours + " jours";
+    $("alerte-retard").classList.toggle("cache", !moi.en_retard);
+    if (!produits.length) {
+      var p = await sb.from("produits").select("*").eq("actif", true).order("ordre");
+      produits = p.data || [];
+      if (!$("lignes").children.length) ajouterLigne();
+    }
+    $("infos-paiement").innerHTML = C.PAIEMENT_ACTIF
+      ? "Payez en ligne avec le bouton « Payer » de chaque commande, ou par chèque / virement à l'ordre de VRAICHAN SARL. Indiquez toujours la référence de commande."
+      : "Pour payer : Wave ou virement au nom de VRAICHAN SARL, ou chèque à l'ordre de VRAICHAN SARL, en indiquant la référence de la commande. Envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.";
+    historique();
+  }
+
+  // ---------- Commande ----------
+  function ajouterLigne() {
+    var d = document.createElement("div");
+    d.className = "ligne-cmd";
+    d.innerHTML = "<div><label>Produit</label><select class='l-p'>" + produits.map(function (p) {
+      return "<option value='" + esc(p.code) + "'>" + esc(p.libelle) + " – " + F(p.prix) + "/" + esc(p.unite) + "</option>"; }).join("") +
+      "</select></div><div><label>Quantité</label><input class='l-q' type='number' min='0' step='1' inputmode='numeric'></div>" +
+      "<button type='button' class='btn l p l-x' title='Retirer'>×</button>";
+    $("lignes").appendChild(d);
+    d.querySelector(".l-x").onclick = function () { d.remove(); totalEstime(); };
+    d.querySelector(".l-p").onchange = totalEstime; d.querySelector(".l-q").oninput = totalEstime;
+  }
+  $("ajout-ligne").onclick = ajouterLigne;
+  function lignes() {
+    return Array.prototype.map.call(document.querySelectorAll(".ligne-cmd"), function (d) {
+      return { code: d.querySelector(".l-p").value, qte: Number(d.querySelector(".l-q").value) };
+    }).filter(function (l) { return l.qte > 0; });
+  }
+  function totalEstime() {
+    var t = lignes().reduce(function (s, l) { var p = produits.find(function (x) { return x.code === l.code; }); return s + (p ? p.prix * l.qte : 0); }, 0);
+    $("total").textContent = F(t);
+    return t;
+  }
+  $("f-commande").onsubmit = async function (e) {
+    e.preventDefault();
+    var ls = lignes();
+    if (!ls.length) { msg("m-commande", "Indiquez au moins une quantité."); return; }
+    msg("m-commande", "Envoi…", true);
+    var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: $("lieu").value });
+    if (r.error) { msg("m-commande", r.error.message); return; }
+    var c = r.data[0];
+    msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison.", true);
+    var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
+    window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
+      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + "\nLivraison : " + $("lieu").value), "_blank");
+    $("lignes").innerHTML = ""; ajouterLigne(); totalEstime();
+    charger();
+  };
+
+  // ---------- Historique et paiement ----------
+  async function historique() {
+    var r = await sb.from("commandes").select("*").order("cree_le", { ascending: false }).limit(100);
+    var cs = r.data || [];
+    var auj = new Date().toISOString().slice(0, 10);
+    $("t-commandes").innerHTML = cs.length ? cs.map(function (c) {
+      var reste = c.total - c.montant_paye;
+      var retard = c.mode === "credit" && reste > 0 && c.echeance && c.echeance < auj && c.statut !== "annulee";
+      var payer = C.PAIEMENT_ACTIF && reste > 0 && c.statut !== "annulee"
+        ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : "";
+      return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
+        c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
+        "</td><td>" + (reste > 0 ? F(reste) : "Payé") + "</td><td>" + (c.echeance ? D(c.echeance) : "–") + "</td><td><span class='badge " +
+        (retard ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) + "</span></td><td>" + payer + "</td></tr>";
+    }).join("") : "<tr><td colspan='8' class='muted'>Aucune commande pour l'instant.</td></tr>";
+    document.querySelectorAll("[data-payer]").forEach(function (b) { b.onclick = function () { payer(b.dataset.payer, Number(b.dataset.reste), b); }; });
+
+    var p = await sb.from("paiements").select("*").order("cree_le", { ascending: false }).limit(100);
+    var refs = {}; cs.forEach(function (c) { refs[c.id] = c.ref; });
+    var ps = (p.data || []).filter(function (x) { return x.statut !== "en_cours"; });
+    $("t-paiements").innerHTML = ps.length ? ps.map(function (x) {
+      return "<tr><td>" + D(x.confirme_le || x.cree_le) + "</td><td>" + esc(refs[x.commande_id] || "") + "</td><td>" + F(x.montant) +
+        "</td><td>" + esc(x.moyen) + "</td><td><span class='badge " + x.statut + "'>" + LIB[x.statut] + "</span></td></tr>";
+    }).join("") : "<tr><td colspan='5' class='muted'>Aucun paiement enregistré.</td></tr>";
+  }
+
+  async function payer(id, reste, bouton) {
+    var saisie = prompt("Montant à payer maintenant (reste : " + F(reste) + ")", String(reste));
+    if (saisie === null) return;
+    var montant = Math.round(Number(String(saisie).replace(/\s/g, "")));
+    if (!(montant > 0 && montant <= reste)) { alert("Montant invalide."); return; }
+    bouton.disabled = true; bouton.textContent = "Ouverture du paiement…";
+    var r = await sb.functions.invoke("paiement", { body: { commande_id: id, montant: montant, retour: location.href.split("#")[0] } });
+    if (r.error || !r.data || !r.data.url) {
+      bouton.disabled = false; bouton.textContent = "Payer avec " + C.PAIEMENT_NOM;
+      alert("Le paiement en ligne n'a pas pu démarrer. Réessayez ou payez par Wave / virement et envoyez la preuve sur WhatsApp.");
+      return;
+    }
+    window.location.href = r.data.url;
+  }
+
+  if (/[?&]paiement=ok/.test(location.search)) {
+    var b = document.createElement("div"); b.className = "alerte v";
+    b.textContent = "Paiement reçu par l'opérateur : il apparaîtra dans « Mes paiements » dès sa confirmation (quelques minutes).";
+    document.querySelector("main .wrap").insertBefore(b, $("v-accueil"));
+  }
+  sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { var n = prompt("Nouveau mot de passe (8 caractères mini)"); if (n) sb.auth.updateUser({ password: n }).then(charger); } });
+  charger();
+})();

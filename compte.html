@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compte pro VRAICHAN – ligne d'achat à crédit</title>
+<meta name="description" content="Quincailleries, chantiers, entreprises : ouvrez votre compte pro VRAICHAN, commandez ciment et fer, suivez vos commandes et votre ligne de crédit.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="js/espace.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a href="./"><img src="logo.png" alt="VRAICHAN SARL"></a>
+  <nav><a href="./">Accueil</a><a href="#" id="lien-deco" class="cache">Me déconnecter</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <h1>Compte pro VRAICHAN</h1>
+  <p class="lead">Quincailleries, chantiers, entreprises, revendeurs : ouvrez votre compte, commandez en quelques clics et, après validation, profitez d'une ligne d'achat à crédit.</p>
+
+  <!-- Vue : pas encore de compte / pas connecté -->
+  <section id="v-accueil" class="cache">
+    <div class="onglets">
+      <button data-o="o-ouvrir" class="actif">Ouvrir un compte</button>
+      <button data-o="o-connexion">J'ai déjà un compte</button>
+    </div>
+
+    <div id="o-ouvrir" class="carte">
+      <form id="f-ouvrir">
+        <div class="deux">
+          <div><label for="raison">Raison sociale / nom de la quincaillerie *</label><input id="raison" required></div>
+          <div><label for="type">Type de client *</label>
+            <select id="type">
+              <option value="quincaillerie">Quincaillerie</option>
+              <option value="chantier">Chantier / entreprise BTP</option>
+              <option value="revendeur">Revendeur / grossiste</option>
+              <option value="entreprise">Entreprise</option>
+              <option value="institution">Institution / administration</option>
+              <option value="particulier">Particulier (construction)</option>
+            </select></div>
+          <div><label for="rccm">N° RCCM</label><input id="rccm" placeholder="CI-ABJ-…"></div>
+          <div><label for="ncc">N° compte contribuable (DFE)</label><input id="ncc"></div>
+          <div><label for="contact">Nom du responsable *</label><input id="contact" required></div>
+          <div><label for="tel">Téléphone *</label><input id="tel" type="tel" required placeholder="07 00 00 00 00"></div>
+          <div><label for="wa">WhatsApp (si différent)</label><input id="wa" type="tel"></div>
+          <div><label for="commune">Commune *</label><input id="commune" required placeholder="Abobo, Yopougon, Cocody…"></div>
+          <div><label for="quartier">Quartier / repère</label><input id="quartier"></div>
+          <div><label for="besoin">Besoin habituel par mois</label><input id="besoin" placeholder="ex. 40 t de ciment, 5 t de fer"></div>
+        </div>
+        <div id="bloc-identifiants" class="deux">
+          <div><label for="mail">E-mail (sert d'identifiant) *</label><input id="mail" type="email" autocomplete="email"></div>
+          <div><label for="mdp">Mot de passe (8 caractères mini) *</label><input id="mdp" type="password" minlength="8" autocomplete="new-password"></div>
+        </div>
+        <p class="muted">Votre compte est vérifié par VRAICHAN (RCCM, pièce du gérant) avant toute commande à crédit. Le plafond de crédit est fixé par VRAICHAN.</p>
+        <button class="btn v" type="submit">Envoyer ma demande</button>
+        <div class="msg" id="m-ouvrir"></div>
+      </form>
+    </div>
+
+    <div id="o-connexion" class="carte cache">
+      <form id="f-connexion">
+        <div class="deux">
+          <div><label for="c-mail">E-mail</label><input id="c-mail" type="email" required autocomplete="email"></div>
+          <div><label for="c-mdp">Mot de passe</label><input id="c-mdp" type="password" required autocomplete="current-password"></div>
+        </div>
+        <div><button class="btn v" type="submit">Me connecter</button>
+          <a href="#" id="oubli" style="margin-left:12px">Mot de passe oublié ?</a></div>
+        <div class="msg" id="m-connexion"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Vue : demande en attente / refusée / bloquée -->
+  <section id="v-attente" class="cache">
+    <div class="carte">
+      <div id="attente-texte"></div>
+      <p style="margin-top:12px"><a class="btn wa" id="wa-relance" href="#">Écrire à VRAICHAN sur WhatsApp</a></p>
+    </div>
+  </section>
+
+  <!-- Vue : compte validé -->
+  <section id="v-client" class="cache">
+    <div id="alerte-retard" class="alerte r cache">Une facture à crédit a dépassé son échéance : les nouvelles commandes à crédit sont bloquées jusqu'au règlement.</div>
+    <div class="chiffres">
+      <div class="chiffre"><small>Plafond de crédit</small><b id="k-plafond">–</b></div>
+      <div class="chiffre"><small>Crédit utilisé</small><b id="k-encours">–</b></div>
+      <div class="chiffre"><small>Crédit disponible</small><b id="k-dispo">–</b></div>
+      <div class="chiffre"><small>Délai de paiement</small><b id="k-delai">–</b></div>
+    </div>
+
+    <h2>Nouvelle commande</h2>
+    <div class="carte">
+      <form id="f-commande">
+        <div id="lignes"></div>
+        <div><button class="btn l p" type="button" id="ajout-ligne">+ Ajouter un produit</button></div>
+        <div class="deux">
+          <div><label for="lieu">Lieu de livraison *</label><input id="lieu" required placeholder="Commune, quartier, repère"></div>
+          <div><label for="mode">Paiement</label>
+            <select id="mode"><option value="comptant">Comptant (à la commande ou à la livraison)</option><option value="credit">Sur ma ligne de crédit</option></select></div>
+        </div>
+        <p><b>Total estimé : <span id="total">0 F</span></b> <span class="muted">— prix livrés, recalculés par VRAICHAN à la validation.</span></p>
+        <p class="muted">Fer à béton, peinture et autres produits : sur devis, par <a href="https://wa.me/2250758866886">WhatsApp</a>.</p>
+        <button class="btn v" type="submit">Passer la commande</button>
+        <div class="msg" id="m-commande"></div>
+      </form>
+    </div>
+
+    <h2>Mes commandes</h2>
+    <div class="carte tab-scroll">
+      <table><thead><tr><th>Réf.</th><th>Date</th><th>Produits</th><th>Total</th><th>Reste à payer</th><th>Échéance</th><th>Statut</th><th></th></tr></thead>
+      <tbody id="t-commandes"><tr><td colspan="8" class="muted">Aucune commande pour l'instant.</td></tr></tbody></table>
+    </div>
+    <div id="infos-paiement" class="alerte o"></div>
+
+    <h2>Mes paiements</h2>
+    <div class="carte tab-scroll">
+      <table><thead><tr><th>Date</th><th>Commande</th><th>Montant</th><th>Moyen</th><th>Statut</th></tr></thead>
+      <tbody id="t-paiements"><tr><td colspan="5" class="muted">Aucun paiement enregistré.</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <section id="v-config" class="cache">
+    <div class="alerte o">L'espace client en ligne ouvre bientôt. Votre demande part dès maintenant chez VRAICHAN par WhatsApp.</div>
+  </section>
+
+  <p class="muted" style="margin-top:26px">VRAICHAN SARL · WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</p>
+</div></main>
+
+<script src="js/config-comptes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/compte.js"></script>
+</body>
+</html>

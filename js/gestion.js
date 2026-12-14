@@ -1,0 +1,138 @@
+/* Gestion VRAICHAN – validation des comptes, plafonds de crédit, commandes, paiements reçus */
+(function () {
+  var C = window.VRAICHAN_COMPTES || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var F = function (n) { return Math.round(n || 0).toLocaleString("fr-FR").replace(/[  ]/g, " ") + " F"; };
+  var D = function (s) { return s ? new Date(s).toLocaleDateString("fr-FR") : "–"; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var LIB = { en_attente: "En attente", valide: "Validé", refuse: "Refusé", bloque: "Bloqué", nouvelle: "Reçue",
+    confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", credit: "Crédit", comptant: "Comptant" };
+  function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
+  function voir(v) { ["v-connexion", "v-gestion", "v-config"].forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
+
+  if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { voir("v-config"); return; }
+  var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+  var clients = [], commandes = [], filtre = "ouvertes";
+  var auj = new Date().toISOString().slice(0, 10);
+
+  $("f-connexion").onsubmit = async function (e) {
+    e.preventDefault();
+    var r = await sb.auth.signInWithPassword({ email: $("c-mail").value.trim(), password: $("c-mdp").value });
+    if (r.error) { msg("m-connexion", "E-mail ou mot de passe incorrect."); return; }
+    charger();
+  };
+  $("lien-deco").onclick = async function (e) { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
+  document.querySelectorAll("#filtre button").forEach(function (b) {
+    b.onclick = function () {
+      filtre = b.dataset.f;
+      document.querySelectorAll("#filtre button").forEach(function (x) { x.classList.toggle("actif", x === b); });
+      tableCommandes();
+    };
+  });
+
+  async function charger() {
+    var s = await sb.auth.getSession();
+    if (!s.data.session) { voir("v-connexion"); return; }
+    $("lien-deco").classList.remove("cache");
+    var a = await sb.from("admins").select("user_id").maybeSingle();
+    if (!a.data) { voir("v-connexion"); msg("m-connexion", "Ce compte n'a pas l'accès gestion VRAICHAN."); return; }
+    voir("v-gestion");
+    var r1 = await sb.rpc("liste_clients");
+    clients = r1.data || [];
+    var r2 = await sb.from("commandes").select("*").order("cree_le", { ascending: false }).limit(500);
+    commandes = r2.data || [];
+    var r3 = await sb.from("produits").select("*").order("ordre");
+    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres();
+  }
+
+  function reste(c) { return c.total - c.montant_paye; }
+  function enRetard(c) { return c.mode === "credit" && c.statut !== "annulee" && reste(c) > 0 && c.echeance && c.echeance < auj; }
+  function nomClient(id) { var c = clients.find(function (x) { return x.id === id; }); return c ? c.raison_sociale : "?"; }
+
+  function chiffres() {
+    var ouverts = commandes.filter(function (c) { return c.mode === "credit" && c.statut !== "annulee" && reste(c) > 0; });
+    $("k-attente").textContent = clients.filter(function (c) { return c.statut === "en_attente"; }).length;
+    $("k-plafonds").textContent = F(clients.filter(function (c) { return c.statut === "valide"; }).reduce(function (s, c) { return s + Number(c.plafond_credit); }, 0));
+    $("k-encours").textContent = F(ouverts.reduce(function (s, c) { return s + reste(c); }, 0));
+    $("k-retard").textContent = F(ouverts.filter(enRetard).reduce(function (s, c) { return s + reste(c); }, 0));
+  }
+
+  function tableClients() {
+    $("t-clients").innerHTML = clients.length ? clients.map(function (c) {
+      return "<tr data-id='" + c.id + "'><td><b>" + esc(c.raison_sociale) + "</b><br><span class='muted'>" + esc(c.type_client) +
+        " · RCCM " + esc(c.rccm || "–") + " · NCC " + esc(c.ncc || "–") + "<br>" + esc(c.commune || "") + " " + esc(c.quartier || "") +
+        (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "</span></td><td>" + esc(c.contact_nom) + "<br>" +
+        "<a href='tel:" + esc(c.telephone) + "'>" + esc(c.telephone) + "</a><br><span class='muted'>" + esc(c.email || "") + "</span></td>" +
+        "<td><select class='c-s'>" + ["en_attente", "valide", "refuse", "bloque"].map(function (s) {
+          return "<option value='" + s + "'" + (s === c.statut ? " selected" : "") + ">" + LIB[s] + "</option>"; }).join("") + "</select></td>" +
+        "<td><input class='c-p' type='number' min='0' step='50000' value='" + c.plafond_credit + "'></td>" +
+        "<td><input class='c-d' type='number' min='0' max='90' value='" + c.delai_jours + "' style='width:70px'></td>" +
+        "<td><textarea class='c-n' rows='2'>" + esc(c.note_interne || "") + "</textarea></td>" +
+        "<td><button class='btn v p c-ok'>Enregistrer</button></td></tr>";
+    }).join("") : "<tr><td colspan='7' class='muted'>Aucune demande pour l'instant.</td></tr>";
+    document.querySelectorAll("#t-clients .c-ok").forEach(function (b) {
+      b.onclick = async function () {
+        var tr = b.closest("tr");
+        var r = await sb.rpc("valider_client", { p_client: tr.dataset.id, p_statut: tr.querySelector(".c-s").value,
+          p_plafond: Number(tr.querySelector(".c-p").value || 0), p_delai: Number(tr.querySelector(".c-d").value || 0),
+          p_note: tr.querySelector(".c-n").value });
+        msg("m-gestion", r.error ? r.error.message : "Client enregistré.", !r.error);
+        if (!r.error) charger();
+      };
+    });
+  }
+
+  function tableCommandes() {
+    var liste = commandes.filter(function (c) {
+      if (filtre === "retard") return enRetard(c);
+      if (filtre === "ouvertes") return c.statut !== "annulee" && (c.statut !== "livree" || reste(c) > 0);
+      return true;
+    });
+    $("t-commandes").innerHTML = liste.length ? liste.map(function (c) {
+      var r = reste(c), act = "";
+      if (c.statut === "nouvelle") act += "<button class='btn v p' data-s='confirmee'>Confirmer</button> ";
+      if (c.statut === "nouvelle" || c.statut === "confirmee") act += "<button class='btn l p' data-s='livree'>Livrée</button> <button class='btn l p' data-s='annulee'>Annuler</button> ";
+      if (r > 0 && c.statut !== "annulee") act += "<button class='btn o p' data-pay='1'>Paiement reçu</button>";
+      return "<tr data-id='" + c.id + "' data-reste='" + r + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + D(c.cree_le) +
+        "</span></td><td>" + esc(nomClient(c.client_id)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
+        c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
+        "</td><td>" + (r > 0 ? F(r) : "Payé") + "</td><td>" + D(c.echeance) + "</td><td><span class='badge " + (enRetard(c) ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) +
+        "</span></td><td>" + act + "</td></tr>";
+    }).join("") : "<tr><td colspan='8' class='muted'>Rien à afficher.</td></tr>";
+    document.querySelectorAll("#t-commandes [data-s]").forEach(function (b) {
+      b.onclick = async function () {
+        if (b.dataset.s === "annulee" && !confirm("Annuler cette commande ?")) return;
+        var r = await sb.rpc("changer_statut_commande", { p_commande: b.closest("tr").dataset.id, p_statut: b.dataset.s });
+        msg("m-gestion", r.error ? r.error.message : "Commande mise à jour.", !r.error); if (!r.error) charger();
+      };
+    });
+    document.querySelectorAll("#t-commandes [data-pay]").forEach(function (b) {
+      b.onclick = async function () {
+        var tr = b.closest("tr");
+        var m = prompt("Montant reçu (reste " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
+        var moyen = prompt("Moyen : especes, cheque, virement, wave, orange_money…", "wave"); if (!moyen) return;
+        var ref = prompt("Référence (n° de chèque, ID transaction…)", "") || "";
+        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: moyen.trim(), p_ref: ref });
+        msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();
+      };
+    });
+  }
+
+  function tableProduits(ps) {
+    $("t-produits").innerHTML = ps.map(function (p) {
+      return "<tr data-code='" + esc(p.code) + "'><td>" + esc(p.libelle) + "<br><span class='muted'>" + esc(p.code) + "</span></td>" +
+        "<td><input class='p-p' type='number' min='0' step='500' value='" + p.prix + "'></td><td>" + p.qte_min + " " + esc(p.unite) + "</td>" +
+        "<td><input class='p-a' type='checkbox'" + (p.actif ? " checked" : "") + " style='width:auto'></td>" +
+        "<td><button class='btn v p'>Enregistrer</button></td></tr>";
+    }).join("");
+    document.querySelectorAll("#t-produits button").forEach(function (b) {
+      b.onclick = async function () {
+        var tr = b.closest("tr");
+        var r = await sb.from("produits").update({ prix: Number(tr.querySelector(".p-p").value), actif: tr.querySelector(".p-a").checked }).eq("code", tr.dataset.code);
+        msg("m-gestion", r.error ? r.error.message : "Prix enregistré.", !r.error);
+      };
+    });
+  }
+
+  charger();
+})();

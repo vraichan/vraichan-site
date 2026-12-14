@@ -1,0 +1,35 @@
+# Comptes clients pro, crédit et paiement en ligne – VRAICHAN
+
+## Ce qui est en ligne
+- **vraichan.com/compte.html** : ouverture de compte pro (quincaillerie, chantier, revendeur…), puis espace client : plafond, crédit utilisé, crédit disponible, commandes, paiements.
+- **vraichan.com/gestion.html** : réservé à VRAICHAN (valider un compte, fixer plafond et délai, confirmer / livrer / annuler une commande, enregistrer un paiement reçu, changer les prix).
+- Tant que la base n'est pas branchée, le formulaire d'ouverture envoie la demande par WhatsApp au 07 58 86 68 86.
+
+## Brancher la base (une fois, gratuit, ~15 min) – à faire par le gérant
+1. Créer un compte sur supabase.com (bouton « Continue with GitHub » avec le compte GitHub **vraichan**).
+2. New project : nom `vraichan`, région la plus proche (Europe), mot de passe de base à garder.
+3. SQL Editor > New query : coller tout `supabase/schema.sql` > Run.
+4. Authentication > Providers > Email : désactiver « Confirm email » (VRAICHAN valide chaque compte à la main).
+5. Authentication > URL Configuration : Site URL = `https://vraichan.com`.
+6. Project Settings > API : copier **Project URL** et la clé **anon public** dans `js/config-comptes.js`.
+   Ne jamais copier la clé `service_role` dans le site.
+7. Créer votre propre compte sur vraichan.com/compte.html avec contact@vraichan.com, puis dans SQL Editor :
+   `insert into public.admins (user_id) select id from auth.users where email = 'contact@vraichan.com';`
+
+## Brancher le paiement (quand le compte marchand est ouvert)
+1. Edge Functions : créer `paiement` et `paiement-webhook` avec le code des dossiers `supabase/functions/…`
+   (`paiement-webhook` sans vérification JWT).
+2. Edge Functions > Secrets :
+   - Wave : `PAIEMENT_FOURNISSEUR=wave`, `WAVE_API_KEY`, `WAVE_WEBHOOK_SECRET`
+     (Wave Business Portal > Developers ; webhook vers `https://<projet>.supabase.co/functions/v1/paiement-webhook`, événement `checkout.session.completed`).
+   - CinetPay : `PAIEMENT_FOURNISSEUR=cinetpay`, `CINETPAY_APIKEY`, `CINETPAY_SITE_ID`.
+3. Faire un paiement test de 100 F, vérifier qu'il apparaît « Reçu » dans gestion.html.
+4. Dans `js/config-comptes.js` : `PAIEMENT_ACTIF: true`.
+
+## Comment marche le crédit
+- Un compte est créé « en attente », plafond 0 F. Aucun crédit n'est accordé automatiquement.
+- Le client commande à crédit seulement si : compte validé, aucune échéance dépassée, et total ≤ crédit disponible.
+- Le total est recalculé par la base à partir des prix de la table `produits` (le client ne peut pas le modifier).
+- L'échéance démarre à la livraison (bouton « Livrée ») : date de livraison + délai du client.
+- Une seule échéance dépassée bloque toute nouvelle commande à crédit jusqu'au paiement.
+- Un paiement en ligne n'est compté qu'après confirmation signée de l'opérateur.

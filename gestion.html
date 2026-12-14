@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VRAICHAN – Gestion des comptes clients</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="js/espace.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a href="./"><img src="logo.png" alt="VRAICHAN SARL"></a>
+  <nav><a href="#" id="lien-deco" class="cache">Me déconnecter</a></nav>
+</div></header>
+<main><div class="wrap">
+  <h1>Gestion des comptes clients</h1>
+  <p class="lead">Réservé à VRAICHAN : valider les comptes, fixer les plafonds de crédit, suivre les commandes et les paiements.</p>
+
+  <section id="v-connexion" class="carte cache">
+    <form id="f-connexion">
+      <div class="deux">
+        <div><label for="c-mail">E-mail</label><input id="c-mail" type="email" required></div>
+        <div><label for="c-mdp">Mot de passe</label><input id="c-mdp" type="password" required></div>
+      </div>
+      <button class="btn v" type="submit">Me connecter</button>
+      <div class="msg" id="m-connexion"></div>
+    </form>
+  </section>
+
+  <section id="v-config" class="alerte o cache">La base des comptes n'est pas encore branchée (voir supabase/LISEZMOI-comptes.md).</section>
+
+  <section id="v-gestion" class="cache">
+    <div class="chiffres">
+      <div class="chiffre"><small>Demandes à traiter</small><b id="k-attente">–</b></div>
+      <div class="chiffre"><small>Crédit accordé (plafonds)</small><b id="k-plafonds">–</b></div>
+      <div class="chiffre"><small>Crédit en cours</small><b id="k-encours">–</b></div>
+      <div class="chiffre"><small>Dont en retard</small><b id="k-retard">–</b></div>
+    </div>
+
+    <h2>Clients</h2>
+    <div class="carte tab-scroll">
+      <table><thead><tr><th>Client</th><th>Contact</th><th>Statut</th><th>Plafond (F)</th><th>Délai (j)</th><th>Note interne</th><th></th></tr></thead>
+      <tbody id="t-clients"></tbody></table>
+    </div>
+
+    <h2>Commandes</h2>
+    <div class="onglets" id="filtre">
+      <button data-f="ouvertes" class="actif">À traiter / à encaisser</button>
+      <button data-f="retard">En retard</button>
+      <button data-f="toutes">Toutes</button>
+    </div>
+    <div class="carte tab-scroll">
+      <table><thead><tr><th>Réf.</th><th>Client</th><th>Produits</th><th>Total</th><th>Reste</th><th>Échéance</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody id="t-commandes"></tbody></table>
+    </div>
+
+    <h2>Prix des produits commandables en ligne</h2>
+    <div class="carte tab-scroll">
+      <table><thead><tr><th>Produit</th><th>Prix (F / unité)</th><th>Minimum</th><th>Actif</th><th></th></tr></thead>
+      <tbody id="t-produits"></tbody></table>
+    </div>
+    <div class="msg" id="m-gestion"></div>
+  </section>
+</div></main>
+<script src="js/config-comptes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/gestion.js"></script>
+</body>
+</html>
