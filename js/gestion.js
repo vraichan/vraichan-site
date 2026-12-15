@@ -200,7 +200,7 @@
     var liv = commandes.filter(function (c) { return c.statut === "confirmee"; }).length;
     if (liv) t.push(["o", "s-commandes", nb(liv, "commande confirmée à livrer", "commandes confirmées à livrer")]);
     if (!iv || !(iv.rib || iv.iban)) t.push(["o", "s-banque", "Coordonnées bancaires à remplir : les clients ne peuvent pas encore payer par virement"]);
-    var sansPrix = ps.filter(function (p) { return p.actif && p.prix == null; }).length;
+    var sansPrix = ps.filter(function (p) { return p.actif && p.prix == null && p.categorie !== "Voyage"; }).length;
     if (sansPrix) t.push(["g", "s-produits", nb(sansPrix, "produit actif encore « sur devis » (sans prix)", "produits actifs encore « sur devis » (sans prix)")]);
     $("afaire").innerHTML = t.length ? t.map(function (x) {
       return "<li class='af-" + x[0] + "'><a href='#" + x[1] + "'>" + esc(x[2]) + "</a></li>";
