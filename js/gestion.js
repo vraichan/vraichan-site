@@ -12,7 +12,7 @@
 
   if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { voir("v-config"); return; }
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
-  var clients = [], commandes = [], filtre = "ouvertes";
+  var clients = [], commandes = [], extra = {}, filtre = "ouvertes";
   var auj = new Date().toISOString().slice(0, 10);
 
   $("f-connexion").onsubmit = async function (e) {
@@ -66,6 +66,13 @@
     clients = r1.data || [];
     var r2 = await sb.from("commandes_pro").select("*").order("cree_le", { ascending: false }).limit(500);
     commandes = r2.data || [];
+    // Devis venus du site et de l'appli : client et produits sont dans la fiche commande (detail), pas dans lignes_commande.
+    extra = {};
+    var ids = commandes.map(function (c) { return c.id; });
+    for (var i = 0; i < ids.length; i += 100) {
+      var rx = await sb.from("commandes").select("id, detail, devis_pdf_url, clients(raison_sociale, nom_contact, telephone, whatsapp)").in("id", ids.slice(i, i + 100));
+      (rx.data || []).forEach(function (x) { extra[x.id] = x; });
+    }
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
@@ -74,7 +81,19 @@
 
   function reste(c) { return c.total - c.montant_paye; }
   function enRetard(c) { return c.mode === "credit" && c.statut !== "annulee" && reste(c) > 0 && c.echeance && c.echeance < auj; }
-  function nomClient(id) { var c = clients.find(function (x) { return x.id === id; }); return c ? c.raison_sociale : "?"; }
+  function nomClient(id, cmd) {
+    var c = clients.find(function (x) { return x.id === id; }); if (c) return c.raison_sociale;
+    var x = cmd && extra[cmd.id] && extra[cmd.id].clients; if (!x) return "?";
+    return (x.raison_sociale || x.nom_contact || "Client") + ((x.whatsapp || x.telephone) ? " · " + (x.whatsapp || x.telephone) : "");
+  }
+  function produits(c) {
+    if (c.lignes && c.lignes.length) return c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>");
+    var d = (extra[c.id] && extra[c.id].detail) || {}, t = [];
+    if (d.type) t.push("<b>" + esc(d.type) + "</b>");
+    (d.lignes || []).forEach(function (l) { t.push(Array.isArray(l) ? esc(l[0]) + " : " + esc(l[1]) : esc(typeof l === "object" ? JSON.stringify(l) : l)); });
+    (d.details || []).forEach(function (x) { t.push(esc(typeof x === "object" ? JSON.stringify(x) : x)); });
+    return t.join("<br>") || "<span class='muted'>Sur devis</span>";
+  }
 
   function chiffres() {
     var ouverts = commandes.filter(function (c) { return c.mode === "credit" && c.statut !== "annulee" && reste(c) > 0; });
@@ -123,9 +142,13 @@
       if (c.statut === "nouvelle") act += "<button class='btn v p' data-s='confirmee'>Confirmer</button> ";
       if (c.statut === "nouvelle" || c.statut === "confirmee") act += "<button class='btn l p' data-s='livree'>Livrée</button> <button class='btn l p' data-s='annulee'>Annuler</button> ";
       if (r > 0 && c.statut !== "annulee") act += "<button class='btn o p' data-pay='1'>Paiement reçu</button>";
+      var ex = extra[c.id] || {}, cl = ex.clients || {}, tel = String(cl.whatsapp || cl.telephone || "").replace(/\D/g, "");
+      if (tel.length === 10) tel = "225" + tel;
+      if (ex.devis_pdf_url && /^https:\/\//.test(ex.devis_pdf_url)) act += " <a class='btn l p' target='_blank' rel='noopener' href='" + esc(ex.devis_pdf_url) + "'>Devis</a>";
+      if (tel) act += " <a class='btn v p' target='_blank' rel='noopener' href='https://wa.me/" + tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL au sujet de votre demande " + c.ref + ".\n\ncontact@vraichan.com") + "'>WhatsApp</a>";
       return "<tr data-id='" + c.id + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
-        "</span></td><td>" + esc(nomClient(c.client_id)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
-        c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
+        "</span></td><td>" + esc(nomClient(c.client_id, c)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
+        produits(c) + "</td><td>" + (Number(c.total) > 0 ? F(c.total) : "<span class='muted'>À chiffrer</span>") +
         "</td><td>" + (r > 0 ? F(r) : "Payé") + "</td><td>" + D(c.echeance) + "</td><td><span class='badge " + (enRetard(c) ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) +
         "</span></td><td>" + act + "</td></tr>";
     }).join("") : "<tr><td colspan='8' class='muted'>Rien à afficher.</td></tr>";
