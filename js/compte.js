@@ -138,7 +138,7 @@
     if (!virement) { var iv = await sb.from("infos_virement").select("*").maybeSingle(); virement = iv.data || {}; aideReglement(); }
     $("infos-paiement").innerHTML = (virement.rib || virement.iban ? "<b>Virement bancaire</b> : " + texteVirement(true) + "<br>" : "") + (C.PAIEMENT_ACTIF
       ? "Payez avec le bouton « Payer avec Wave » des commandes réglées par Wave. Virement et chèque : au nom de VRAICHAN SARL, avec la référence de commande ; VRAICHAN valide l'encaissement à réception."
-      : "Pour payer : Wave ou virement au nom de VRAICHAN SARL, ou chèque à l'ordre de VRAICHAN SARL, en indiquant la référence de la commande. Envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.");
+      : "Pour payer : Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement au nom de VRAICHAN SARL, ou chèque à l'ordre de VRAICHAN SARL, en indiquant la référence de la commande. Envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.");
     historique();
   }
 

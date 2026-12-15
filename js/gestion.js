@@ -179,7 +179,7 @@
       b.onclick = async function () {
         var tr = b.closest("tr");
         var m = prompt("Montant reçu (reste " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
-        var moyen = prompt("Moyen : wave, virement, cheque, especes", tr.dataset.reg || "wave"); if (!moyen) return;
+        var moyen = prompt("Moyen : wave (Wave ou Orange Money), virement, cheque, especes", tr.dataset.reg || "wave"); if (!moyen) return;
         var ref = prompt("Référence (n° de chèque, ID transaction…)", "") || "";
         var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: moyen.trim(), p_ref: ref });
         msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();
