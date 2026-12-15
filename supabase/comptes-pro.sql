@@ -60,7 +60,12 @@ $$;
 
 create or replace function public.paye_commande(p_commande uuid) returns numeric
 language sql stable security definer set search_path = public as $$
-  select coalesce(sum(montant), 0) from public.paiements where commande_id = p_commande;
+  -- Montant payé visible seulement par l'équipe, le client propriétaire de la commande, ou le serveur (webhook)
+  select coalesce(sum(p.montant), 0) from public.paiements p
+  where p.commande_id = p_commande
+    and (auth.uid() is null or public.est_equipe()
+         or exists (select 1 from public.commandes co join public.clients c on c.id = co.client_id
+                    where co.id = p_commande and c.user_id = auth.uid()));
 $$;
 
 -- Crédit utilisé par un client : reste à payer sur ses commandes à crédit non annulées
