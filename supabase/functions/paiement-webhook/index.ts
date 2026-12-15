@@ -19,6 +19,21 @@ function egal(a: string, b: string) {
   return r === 0;
 }
 
+// Après un paiement confirmé : e-mail de confirmation au client, avec le devis (fonction « recu-paiement »).
+// deno-lint-ignore no-explicit-any
+async function envoyerRecu(admin: any, paiementEnLigne: string, montant: number) {
+  try {
+    const { data } = await admin.from("paiements_en_ligne").select("commande_id").eq("id", paiementEnLigne).maybeSingle();
+    if (!data?.commande_id) return;
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/recu-paiement", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${service}`, apikey: service, "Content-Type": "application/json" },
+      body: JSON.stringify({ commande_id: data.commande_id, montant }),
+    });
+  } catch (e) { console.error("recu-paiement", e); } // le paiement reste crédité même si l'e-mail échoue
+}
+
 Deno.serve(async (req) => {
   if (req.method === "GET") return ok(); // CinetPay teste l'adresse avec un GET
   const fournisseur = (Deno.env.get("PAIEMENT_FOURNISSEUR") || "").toLowerCase();
@@ -43,6 +58,7 @@ Deno.serve(async (req) => {
         p_paiement: ev.data.client_reference, p_ref: ev.data.transaction_id ?? ev.data.id, p_montant: Math.round(Number(ev.data.amount)),
       });
       if (error) { console.error(error); return ok("erreur", 500); }
+      await envoyerRecu(admin, ev.data.client_reference, Math.round(Number(ev.data.amount)));
     }
     return ok();
   }
@@ -64,6 +80,7 @@ Deno.serve(async (req) => {
         p_paiement: trans, p_ref: d.data.operator_id ?? d.data.payment_method ?? null, p_montant: Math.round(Number(d.data.amount)),
       });
       if (error) { console.error(error); return ok("erreur", 500); }
+      await envoyerRecu(admin, trans, Math.round(Number(d.data.amount)));
     } else if (d?.data?.status === "REFUSED") {
       await admin.from("paiements_en_ligne").update({ statut: "echoue" }).eq("id", trans).eq("statut", "en_cours");
     }

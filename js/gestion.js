@@ -214,7 +214,9 @@
           { id: "ref", label: "Référence (n° de chèque, ID de transaction…)", value: "" }], "Enregistrer le paiement");
         if (!v) return;
         var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: nombre(v.m), p_moyen: v.moyen, p_ref: v.ref });
-        msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();
+        if (r.error) { msg("m-gestion", r.error.message); return; }
+        await confirmerPaiement(tr.dataset.id, tr.dataset.ref, nombre(v.m));
+        charger();
       };
     });
     document.querySelectorAll("#t-commandes [data-chif]").forEach(function (b) {
@@ -228,6 +230,18 @@
         msg("m-gestion", r.error ? r.error.message : tr.dataset.ref + " chiffrée à " + F(n) + ". Tu peux maintenant encaisser ou envoyer le lien de paiement.", !r.error); if (!r.error) charger();
       };
     });
+  }
+
+  // Confirmation au client après un paiement : e-mail automatique avec le devis (fonction recu-paiement),
+  // puis message WhatsApp de confirmation prêt à envoyer au numéro du client.
+  async function confirmerPaiement(id, ref, montant) {
+    var r = await sb.functions.invoke("recu-paiement", { body: { commande_id: id, montant: montant } });
+    var d = r.data || {};
+    var etat = { envoye: "e-mail de confirmation envoyé au client avec son devis", absent: "pas d'e-mail pour ce client",
+      non_configure: "e-mail non envoyé : clé Resend à ajouter dans Supabase", echec: "l'e-mail n'a pas pu partir" }[d.email] || "e-mail non envoyé";
+    msg("m-gestion", "Paiement enregistré pour " + ref + " – " + (r.error ? "confirmation automatique indisponible" : etat) + ".", true);
+    if (d.whatsapp && await fenetre("Confirmer sur WhatsApp ?", "Le client reçoit sur WhatsApp (+" + esc(d.whatsapp.numero) + ") la confirmation de son paiement, le lien du devis et de son reçu. Si ce numéro n'a pas WhatsApp, WhatsApp te le signalera.", [], "Envoyer sur WhatsApp"))
+      window.open(d.whatsapp.lien, "_blank");
   }
 
   // Virements attendus : commandes réglées par virement avec un reste à payer
@@ -259,10 +273,7 @@
         if (!v) return;
         var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: nombre(v.m), p_moyen: "virement", p_ref: v.ref });
         if (r.error) { msg("m-gestion", r.error.message); return; }
-        msg("m-gestion", "Virement enregistré pour " + tr.dataset.ref + ".", true);
-        if (tr.dataset.tel && await fenetre("Envoyer le reçu au client ?", "Le client reçoit sur WhatsApp la confirmation et le lien de son reçu.", [], "Envoyer sur WhatsApp"))
-          window.open("https://wa.me/" + tr.dataset.tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL confirme la réception de votre virement pour la commande " + tr.dataset.ref +
-            ". Merci ! Votre reçu (connexion à votre compte pro) : https://vraichan.com/recu.html?c=" + tr.dataset.id + "\n\ncontact@vraichan.com"), "_blank");
+        await confirmerPaiement(tr.dataset.id, tr.dataset.ref, nombre(v.m));
         charger();
       };
     });
