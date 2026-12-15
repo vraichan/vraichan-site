@@ -191,7 +191,7 @@
     var c = r.data[0];
     var reg = $("reglement").value;
     msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison." +
-      (reg === "virement" ? " Libellé du virement : " + c.ref + "." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
+      (reg === "virement" ? " Libellé du virement : " + c.ref + ". Coordonnées et ordre de virement : bouton « Payer par virement » dans Mes commandes." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
       "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + $("lieu").value), "_blank");
@@ -208,7 +208,9 @@
       var reste = c.total - c.montant_paye;
       var retard = c.mode === "credit" && reste > 0 && c.echeance && c.echeance < auj && c.statut !== "annulee";
       var payer = C.PAIEMENT_ACTIF && (c.reglement || "wave") === "wave" && reste > 0 && c.statut !== "annulee"
-        ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : "";
+        ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : ""
+      if (c.reglement === "virement" && reste > 0 && c.statut !== "annulee")
+        payer = "<a class='btn o p' href='paiement.html?c=" + encodeURIComponent(c.id) + "'>Payer par virement</a>";
       return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (REG[c.reglement] || "") + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
         c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
         "</td><td>" + (reste > 0 ? F(reste) : "Payé") + "</td><td>" + (c.echeance ? D(c.echeance) : "–") + "</td><td><span class='badge " +

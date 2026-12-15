@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payer par virement – VRAICHAN SARL</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="js/espace.css">
+<style>
+  .banque{display:grid;grid-template-columns:minmax(110px,auto) 1fr auto;gap:8px 12px;align-items:center}
+  .banque b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05em;word-break:break-all}
+  .copier{padding:4px 10px;font-size:.85em}
+  .gros{font-size:1.6em;font-weight:700;color:#1e8e3e}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .ordre{display:none}
+  @media print{
+    header,footer,.ecran,.actions,.no-print{display:none!important}
+    .ordre{display:block}
+    body{background:#fff}
+    main{padding:0}
+  }
+  .ordre{border:1px solid #000;padding:24px;font-size:13pt;color:#000;background:#fff}
+  .ordre h2{text-align:center;margin:0 0 4px}
+  .ordre table{width:100%;border-collapse:collapse;margin:14px 0}
+  .ordre td{border:1px solid #000;padding:8px;vertical-align:top}
+  .ordre td:first-child{width:34%;font-weight:600}
+  .ordre .sig{display:flex;justify-content:space-between;margin-top:40px}
+  .ordre .sig div{width:45%;border-top:1px solid #000;padding-top:6px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="./"><img src="logo.png" alt="VRAICHAN SARL"></a>
+  <nav><a href="./">Accueil</a><a href="compte.html">Mon compte pro</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <div class="ecran">
+    <h1>Payer par virement bancaire</h1>
+    <p id="etat" class="muted">Chargement de votre commande…</p>
+
+    <div id="bloc" class="cache">
+      <div class="carte">
+        <p class="muted" style="margin:0">Commande <b id="ref"></b> · <span id="client"></span></p>
+        <p style="margin:8px 0 0">Montant à virer :</p>
+        <p class="gros" style="margin:4px 0" id="montant"></p>
+        <p class="muted" id="detail" style="margin:0"></p>
+      </div>
+
+      <div class="carte">
+        <h2 style="margin-top:0">Coordonnées bancaires de VRAICHAN SARL</h2>
+        <div class="banque" id="banque"></div>
+        <div class="alerte o" style="margin-top:14px">
+          <b>Libellé du virement obligatoire :</b> <b id="libelle"></b>.
+          Sans cette référence, nous ne pouvons pas rattacher votre virement à votre commande.
+        </div>
+      </div>
+
+      <div class="carte">
+        <h2 style="margin-top:0">Comment payer</h2>
+        <ol>
+          <li>Faites le virement depuis votre banque en ligne, ou remettez l'<b>ordre de virement</b> rempli ci-dessous à votre agence.</li>
+          <li>Indiquez la référence <b class="r-ref"></b> dans le libellé.</li>
+          <li>Envoyez-nous l'avis de virement sur WhatsApp. Dès réception des fonds sur notre compte, le paiement apparaît dans « Mes paiements ».</li>
+        </ol>
+        <div class="actions">
+          <button class="btn o" id="b-imprimer">Imprimer l'ordre de virement (PDF)</button>
+          <a class="btn wa" id="b-preuve" target="_blank" rel="noopener">J'ai fait le virement : envoyer la preuve sur WhatsApp</a>
+          <a class="btn l" href="compte.html">Retour à mon compte</a>
+        </div>
+        <p class="muted" style="margin-top:12px">Le virement peut prendre 24 à 72 h ouvrées entre deux banques. La livraison est lancée selon les conditions de votre compte (comptant ou crédit).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordre de virement imprimable (visible seulement à l'impression) -->
+  <div class="ordre" id="ordre">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <img src="logo.png" alt="VRAICHAN SARL" style="height:56px">
+      <div style="text-align:right;font-size:10pt">VRAICHAN SARL – Abidjan, Côte d'Ivoire<br>WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31<br>contact@vraichan.com</div>
+    </div>
+    <h2 style="margin-top:18px">ORDRE DE VIREMENT</h2>
+    <p style="text-align:center;margin:0">À remettre à votre banque</p>
+    <table>
+      <tr><td>Donneur d'ordre</td><td><span id="o-client"></span><br>N° de compte à débiter : ______________________________</td></tr>
+      <tr><td>Bénéficiaire</td><td id="o-titulaire"></td></tr>
+      <tr><td>Banque du bénéficiaire</td><td id="o-banque"></td></tr>
+      <tr><td>RIB</td><td id="o-rib"></td></tr>
+      <tr><td>IBAN</td><td id="o-iban"></td></tr>
+      <tr><td>Code BIC / SWIFT</td><td id="o-bic"></td></tr>
+      <tr><td>Montant en chiffres</td><td id="o-montant"></td></tr>
+      <tr><td>Montant en lettres</td><td id="o-lettres"></td></tr>
+      <tr><td>Motif / libellé</td><td id="o-motif"></td></tr>
+    </table>
+    <p>Fait à ____________________, le <span id="o-date"></span></p>
+    <div class="sig"><div>Signature et cachet du donneur d'ordre</div><div>Visa de la banque</div></div>
+  </div>
+</div></main>
+
+<footer class="no-print"><div class="wrap muted" style="padding:20px 0">
+  VRAICHAN SARL · WhatsApp <a href="https://wa.me/2250758866886">07 58 86 68 86</a> · Fixe 27 22 49 82 31 · <a href="mailto:contact@vraichan.com">contact@vraichan.com</a>
+</div></footer>
+
+<script src="js/config-comptes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/paiement.js"></script>
+</body>
+</html>
