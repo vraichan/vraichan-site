@@ -4,7 +4,7 @@
 window.VRAICHAN_COMPTES = {
   SUPABASE_URL: "https://kcudisouwysvjtuqhlvq.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl",  // clé publique (publishable)
-  PAIEMENT_ACTIF: false,     // passer à true quand le compte marchand (Wave ou CinetPay) est branché
+  PAIEMENT_ACTIF: true,      // passer à true quand le compte marchand (Wave ou CinetPay) est branché
   PAIEMENT_NOM: "Wave",      // nom affiché sur le bouton
   RIB: "",                  // ne rien mettre ici : les coordonnées bancaires sont saisies dans gestion.html (table infos_virement, clients validés seulement)
   ORDRE_CHEQUE: "VRAICHAN SARL",
