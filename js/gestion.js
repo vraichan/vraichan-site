@@ -76,7 +76,22 @@
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
-    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres();
+    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres(); tableCredit();
+  }
+
+  // Crédit par client : calculé par la base (fonction suivi_credit, réservée à l'équipe), retards en premier.
+  async function tableCredit() {
+    var t = $("t-credit");
+    var r = await sb.rpc("suivi_credit");
+    if (r.error) { t.innerHTML = "<tr><td colspan='7' class='muted'>Crédit indisponible : " + esc(r.error.message) + "</td></tr>"; return; }
+    var d = r.data || [];
+    if (!d.length) { t.innerHTML = "<tr><td colspan='7' class='muted'>Aucun client à crédit pour l'instant.</td></tr>"; return; }
+    t.innerHTML = d.map(function (c) {
+      var ret = c.jours_retard > 0;
+      return "<tr><td><b>" + esc(c.raison_sociale) + "</b>" + (c.telephone ? "<br><span class='muted'>" + esc(c.telephone) + "</span>" : "") + "</td>" +
+        "<td>" + esc(c.statut || "") + "</td><td>" + F(c.plafond) + "</td><td>" + F(c.encours) + "</td><td>" + F(c.disponible) + "</td>" +
+        "<td" + (ret ? " style='color:#b3261e;font-weight:bold'>" + c.jours_retard + " j" : ">–") + "</td><td>" + (c.delai_jours == null ? "–" : c.delai_jours) + "</td></tr>";
+    }).join("");
   }
 
   function reste(c) { return c.total - c.montant_paye; }
