@@ -189,7 +189,9 @@
     var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: $("lieu").value, p_reglement: $("reglement").value });
     if (r.error) { msg("m-commande", r.error.message); return; }
     var c = r.data[0];
-    msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison.", true);
+    var reg = $("reglement").value;
+    msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison." +
+      (reg === "virement" ? " Libellé du virement : " + c.ref + "." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
       "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + $("lieu").value), "_blank");

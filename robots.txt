@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /gestion.html
+Sitemap: https://vraichan.com/sitemap.xml
