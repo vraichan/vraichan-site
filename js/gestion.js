@@ -76,7 +76,7 @@
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
-    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres(); tableCredit(); tableEquipe();
+    tableClients(); tableCommandes(); tableVirements(); tableProduits(r3.data || []); chiffres(); tableCredit(); tableEquipe();
     aFaire(r3.data || [], iv.data);
   }
 
@@ -161,6 +161,7 @@
       var ex = extra[c.id] || {}, cl = ex.clients || {}, tel = String(cl.whatsapp || cl.telephone || "").replace(/\D/g, "");
       if (tel.length === 10) tel = "225" + tel;
       if (ex.devis_pdf_url && /^https:\/\//.test(ex.devis_pdf_url)) act += " <a class='btn l p' target='_blank' rel='noopener' href='" + esc(ex.devis_pdf_url) + "'>Devis</a>";
+      if (Number(c.montant_paye) > 0) act += " <a class='btn l p' target='_blank' href='recu.html?c=" + encodeURIComponent(c.id) + "'>Reçu</a>";
       if (tel) act += " <a class='btn v p' target='_blank' rel='noopener' href='https://wa.me/" + tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL au sujet de votre demande " + c.ref + ".\n\ncontact@vraichan.com") + "'>WhatsApp</a>";
       return "<tr data-id='" + c.id + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
         "</span></td><td>" + esc(nomClient(c.client_id, c)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
@@ -187,6 +188,42 @@
     });
   }
 
+  // Virements attendus : commandes réglées par virement avec un reste à payer
+  function telClient(c) {
+    var ex = extra[c.id] || {}, cl = ex.clients || {}, t = String(cl.whatsapp || cl.telephone || "").replace(/\D/g, "");
+    if (!t) { var k = clients.find(function (x) { return x.id === c.client_id; }) || {}; t = String(k.whatsapp || k.telephone || k.tel || "").replace(/\D/g, ""); }
+    if (t.length === 10) t = "225" + t;
+    return t;
+  }
+  function virementsAttendus() {
+    return commandes.filter(function (c) { return c.reglement === "virement" && c.statut !== "annulee" && Number(c.total) > 0 && reste(c) > 0; });
+  }
+  function tableVirements() {
+    var liste = virementsAttendus();
+    $("t-virements").innerHTML = liste.length ? liste.map(function (c) {
+      var tel = telClient(c), lien = "https://vraichan.com/paiement.html?c=" + encodeURIComponent(c.id), act = "<button class='btn o p' data-vir='1'>Virement reçu</button>";
+      if (tel) act += " <a class='btn v p' target='_blank' rel='noopener' href='https://wa.me/" + tel + "?text=" + encodeURIComponent(
+        "Bonjour, VRAICHAN SARL. Pour régler la commande " + c.ref + " (" + F(reste(c)) + ") par virement, retrouvez nos coordonnées bancaires et l'ordre de virement à imprimer ici (connexion à votre compte pro) :\n" + lien +
+        "\nMerci d'indiquer " + c.ref + " dans le libellé.\n\ncontact@vraichan.com") + "'>Envoyer le lien de paiement</a>";
+      return "<tr data-id='" + c.id + "' data-reste='" + reste(c) + "' data-ref='" + esc(c.ref) + "' data-tel='" + tel + "'><td><b>" + esc(c.ref) + "</b></td><td>" + esc(nomClient(c.client_id, c)) +
+        "</td><td>" + F(reste(c)) + "</td><td>" + D(c.cree_le) + "</td><td>" + act + "</td></tr>";
+    }).join("") : "<tr><td colspan='5' class='muted'>Aucun virement attendu.</td></tr>";
+    document.querySelectorAll("#t-virements [data-vir]").forEach(function (b) {
+      b.onclick = async function () {
+        var tr = b.closest("tr");
+        var m = prompt("Montant reçu sur le compte AFG pour " + tr.dataset.ref + " (attendu " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
+        var ref = prompt("Référence du virement sur le relevé (facultatif)", "") || "";
+        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: "virement", p_ref: ref });
+        if (r.error) { msg("m-gestion", r.error.message); return; }
+        msg("m-gestion", "Virement enregistré pour " + tr.dataset.ref + ".", true);
+        if (tr.dataset.tel && confirm("Envoyer le reçu de paiement au client sur WhatsApp ?"))
+          window.open("https://wa.me/" + tr.dataset.tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL confirme la réception de votre virement pour la commande " + tr.dataset.ref +
+            ". Merci ! Votre reçu (connexion à votre compte pro) : https://vraichan.com/recu.html?c=" + tr.dataset.id + "\n\ncontact@vraichan.com"), "_blank");
+        charger();
+      };
+    });
+  }
+
   // Bloc « À faire » : ce qui attend une action du gérant, avec un lien vers la bonne rubrique.
   function aFaire(ps, iv) {
     var t = [];
@@ -197,6 +234,8 @@
     if (nouv) t.push(["r", "s-commandes", nb(nouv, "demande ou devis à confirmer", "demandes ou devis à confirmer")]);
     var ret = commandes.filter(enRetard).length;
     if (ret) t.push(["r", "s-commandes", nb(ret, "paiement en retard à relancer", "paiements en retard à relancer")]);
+    var vir = virementsAttendus().length;
+    if (vir) t.push(["o", "s-virements", nb(vir, "virement attendu : vérifie le relevé AFG", "virements attendus : vérifie le relevé AFG")]);
     var liv = commandes.filter(function (c) { return c.statut === "confirmee"; }).length;
     if (liv) t.push(["o", "s-commandes", nb(liv, "commande confirmée à livrer", "commandes confirmées à livrer")]);
     if (!iv || !(iv.rib || iv.iban)) t.push(["o", "s-banque", "Coordonnées bancaires à remplir : les clients ne peuvent pas encore payer par virement"]);

@@ -211,6 +211,7 @@
         ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : ""
       if (c.reglement === "virement" && reste > 0 && c.statut !== "annulee")
         payer = "<a class='btn o p' href='paiement.html?c=" + encodeURIComponent(c.id) + "'>Payer par virement</a>";
+      if (Number(c.montant_paye) > 0) payer += " <a class='btn l p' target='_blank' href='recu.html?c=" + encodeURIComponent(c.id) + "'>Reçu</a>";
       return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (REG[c.reglement] || "") + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
         c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
         "</td><td>" + (reste > 0 ? F(reste) : "Payé") + "</td><td>" + (c.echeance ? D(c.echeance) : "–") + "</td><td><span class='badge " +

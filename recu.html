@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reçu de paiement – VRAICHAN SARL</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="js/espace.css">
+<style>
+  .recu{background:#fff;border:1px solid #ccc;border-radius:10px;padding:24px;color:#000}
+  .recu table{width:100%;border-collapse:collapse;margin:12px 0}
+  .recu th,.recu td{border:1px solid #bbb;padding:8px;text-align:left}
+  .recu .tot td{font-weight:700}
+  .tampon{display:inline-block;border:3px solid #1e8e3e;color:#1e8e3e;font-weight:800;padding:6px 14px;border-radius:8px;transform:rotate(-4deg);font-size:1.2em}
+  @media print{header,footer,.no-print{display:none!important}main{padding:0}.recu{border:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="./"><img src="logo.png" alt="VRAICHAN SARL"></a>
+  <nav><a href="./">Accueil</a><a href="compte.html">Mon compte pro</a></nav>
+</div></header>
+<main><div class="wrap">
+  <p id="etat" class="muted">Chargement du reçu…</p>
+  <div id="bloc" class="cache">
+    <div class="no-print" style="margin-bottom:12px"><button class="btn o" onclick="window.print()">Imprimer / enregistrer en PDF</button></div>
+    <div class="recu">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <img src="logo.png" alt="VRAICHAN SARL" style="height:60px">
+        <div style="text-align:right;font-size:.9em">VRAICHAN SARL – Abidjan, Côte d'Ivoire<br>WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31<br>contact@vraichan.com</div>
+      </div>
+      <h1 style="margin:18px 0 4px">Reçu de paiement <span id="num"></span></h1>
+      <p style="margin:0">Édité le <span id="date"></span></p>
+      <p><b>Reçu de :</b> <span id="client"></span><br><b>Pour la commande :</b> <span id="ref"></span> du <span id="dcmd"></span></p>
+      <table>
+        <thead><tr><th>Date</th><th>Moyen</th><th>Référence</th><th>Montant</th></tr></thead>
+        <tbody id="lignes"></tbody>
+        <tbody>
+          <tr class="tot"><td colspan="3">Total payé</td><td id="paye"></td></tr>
+          <tr><td colspan="3">Montant de la commande</td><td id="total"></td></tr>
+          <tr><td colspan="3">Reste à payer</td><td id="reste"></td></tr>
+        </tbody>
+      </table>
+      <p><span class="tampon" id="tampon"></span></p>
+      <p class="muted" style="font-size:.85em">Ce reçu atteste les sommes encaissées par VRAICHAN SARL pour la commande ci-dessus. La facture normalisée (FNE) est délivrée séparément.</p>
+    </div>
+  </div>
+</div></main>
+<footer class="no-print"><div class="wrap muted" style="padding:20px 0">VRAICHAN SARL · WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</div></footer>
+<script src="js/config-comptes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/recu.js"></script>
+</body>
+</html>
