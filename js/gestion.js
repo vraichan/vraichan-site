@@ -77,6 +77,7 @@
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
     tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres(); tableCredit(); tableEquipe();
+    aFaire(r3.data || [], iv.data);
   }
 
   // Crédit par client : calculé par la base (fonction suivi_credit, réservée à l'équipe), retards en premier.
@@ -184,6 +185,26 @@
         msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();
       };
     });
+  }
+
+  // Bloc « À faire » : ce qui attend une action du gérant, avec un lien vers la bonne rubrique.
+  function aFaire(ps, iv) {
+    var t = [];
+    var nb = function (n, un, plusieurs) { return n + " " + (n > 1 ? plusieurs : un); };
+    var att = clients.filter(function (c) { return c.statut === "en_attente"; }).length;
+    if (att) t.push(["r", "s-clients", nb(att, "compte pro à vérifier et valider", "comptes pros à vérifier et valider")]);
+    var nouv = commandes.filter(function (c) { return c.statut === "nouvelle"; }).length;
+    if (nouv) t.push(["r", "s-commandes", nb(nouv, "demande ou devis à confirmer", "demandes ou devis à confirmer")]);
+    var ret = commandes.filter(enRetard).length;
+    if (ret) t.push(["r", "s-commandes", nb(ret, "paiement en retard à relancer", "paiements en retard à relancer")]);
+    var liv = commandes.filter(function (c) { return c.statut === "confirmee"; }).length;
+    if (liv) t.push(["o", "s-commandes", nb(liv, "commande confirmée à livrer", "commandes confirmées à livrer")]);
+    if (!iv || !(iv.rib || iv.iban)) t.push(["o", "s-banque", "Coordonnées bancaires à remplir : les clients ne peuvent pas encore payer par virement"]);
+    var sansPrix = ps.filter(function (p) { return p.actif && p.prix == null; }).length;
+    if (sansPrix) t.push(["g", "s-produits", nb(sansPrix, "produit actif encore « sur devis » (sans prix)", "produits actifs encore « sur devis » (sans prix)")]);
+    $("afaire").innerHTML = t.length ? t.map(function (x) {
+      return "<li class='af-" + x[0] + "'><a href='#" + x[1] + "'>" + esc(x[2]) + "</a></li>";
+    }).join("") : "<li class='af-ok'>Tout est à jour. Aucune action en attente.</li>";
   }
 
   function tableProduits(ps) {
