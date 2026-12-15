@@ -167,10 +167,10 @@
     return "au nom de " + e(v.titulaire || "VRAICHAN SARL") + (v.banque ? ", " + e(v.banque) + (v.agence ? " (" + e(v.agence) + ")" : "") : "") +
       (v.rib ? ", RIB " + e(v.rib) : "") + (v.iban ? ", IBAN " + e(v.iban) : "") + (v.bic ? ", BIC " + e(v.bic) : "") + ".";
   }
-  var REG = { wave: "Wave", virement: "Virement bancaire", cheque: "Chèque", especes: "Espèces" };
+  var REG = { wave: "Wave / Orange Money", virement: "Virement bancaire", cheque: "Chèque", especes: "Espèces" };
   function aideReglement() {
     var v = $("reglement").value, t;
-    if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Paiement Wave au nom de VRAICHAN SARL ; envoyez la preuve sur WhatsApp avec la référence.";
+    if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Payez par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), puis envoyez la capture du paiement sur WhatsApp avec la référence de la commande. Encaissement validé par VRAICHAN à réception.";
     else if (v === "virement") t = texteVirement(false) + " Mettez la référence de la commande dans le libellé du virement. Encaissement validé par VRAICHAN à réception.";
     else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis à la livraison ou au dépôt. Encaissement validé par VRAICHAN.";
     $("aide-reglement").textContent = t;
