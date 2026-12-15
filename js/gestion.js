@@ -8,7 +8,7 @@
   var LIB = { en_attente: "En attente", valide: "Validé", suspendu: "Suspendu", nouvelle: "Reçue",
     confirmee: "Confirmée", livree: "Livrée", annulee: "Annulée", credit: "Crédit", comptant: "Comptant", wave: "Wave", virement: "Virement", cheque: "Chèque", especes: "Espèces" };
   function msg(id, t, ok) { var m = $(id); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
-  function voir(v) { ["v-connexion", "v-gestion", "v-config"].forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
+  function voir(v) { ["v-connexion", "v-gestion", "v-config", "v-nouveau"].forEach(function (x) { $(x).classList.toggle("cache", x !== v); }); }
 
   if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { voir("v-config"); return; }
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
@@ -29,6 +29,22 @@
     if (r.error || !r.data || !r.data.length) msg("m-virement", "Non enregistré : seul le gérant peut modifier ces coordonnées.");
     else msg("m-virement", "Coordonnées enregistrées : vos clients validés les voient dans leur espace.", true);
   };
+  var recup = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") { recup = true; voir("v-nouveau"); } });
+  $("lien-oubli").onclick = async function (e) {
+    e.preventDefault();
+    var m = $("c-mail").value.trim();
+    if (!m) { msg("m-connexion", "Indiquez d'abord votre e-mail ci-dessus."); return; }
+    var r = await sb.auth.resetPasswordForEmail(m, { redirectTo: location.origin + location.pathname });
+    msg("m-connexion", r.error ? "Envoi impossible : " + r.error.message : "Lien envoyé à " + m + ". Ouvrez l'e-mail et cliquez sur le lien.", !r.error);
+  };
+  $("f-nouveau").onsubmit = async function (e) {
+    e.preventDefault();
+    var r = await sb.auth.updateUser({ password: $("n-mdp").value });
+    if (r.error) { msg("m-nouveau", r.error.message); return; }
+    recup = false; history.replaceState(null, "", location.pathname);
+    msg("m-nouveau", "Mot de passe enregistré.", true); setTimeout(charger, 800);
+  };
   $("lien-deco").onclick = async function (e) { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
   document.querySelectorAll("#filtre button").forEach(function (b) {
     b.onclick = function () {
@@ -39,6 +55,7 @@
   });
 
   async function charger() {
+    if (recup) { voir("v-nouveau"); return; }
     var s = await sb.auth.getSession();
     if (!s.data.session) { voir("v-connexion"); return; }
     $("lien-deco").classList.remove("cache");
