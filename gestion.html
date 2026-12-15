@@ -46,6 +46,20 @@
       5. Crédit bloqué dès le 1er jour de retard ; compte suspendu à 15 jours.
       6. Crédit total tous clients : 5 000 000 F au départ.
       Règlements acceptés : Wave, virement, chèque (virement et chèque validés ici avec « Paiement reçu »).</div>
+    <h2>Coordonnées bancaires (virements)</h2>
+    <div class="carte">
+      <p class="muted">Affichées seulement aux clients validés, connectés à leur compte pro. Le client met la référence de commande dans le libellé du virement ; vous validez ensuite avec « Paiement reçu ».</p>
+      <form id="f-virement" class="deux" style="margin-top:10px">
+        <div><label for="v-titulaire">Titulaire</label><input id="v-titulaire" value="VRAICHAN SARL"></div>
+        <div><label for="v-banque">Banque</label><input id="v-banque"></div>
+        <div><label for="v-agence">Agence</label><input id="v-agence"></div>
+        <div><label for="v-rib">RIB</label><input id="v-rib" autocomplete="off"></div>
+        <div><label for="v-iban">IBAN</label><input id="v-iban" autocomplete="off"></div>
+        <div><label for="v-bic">BIC / SWIFT</label><input id="v-bic" autocomplete="off"></div>
+        <div><button class="btn v" type="submit">Enregistrer</button></div>
+      </form>
+      <div class="msg" id="m-virement"></div>
+    </div>
     <h2>Clients</h2>
     <div class="carte tab-scroll">
       <table><thead><tr><th>Client</th><th>Contact</th><th>Statut</th><th>Plafond (F) et garantie</th><th>Délai (j)</th><th>Note interne</th><th></th></tr></thead>

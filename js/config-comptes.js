@@ -6,7 +6,7 @@ window.VRAICHAN_COMPTES = {
   SUPABASE_ANON_KEY: "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl",  // clé publique (publishable)
   PAIEMENT_ACTIF: false,     // passer à true quand le compte marchand (Wave ou CinetPay) est branché
   PAIEMENT_NOM: "Wave",      // nom affiché sur le bouton
-  RIB: "",                  // RIB VRAICHAN affiché pour les virements (vide = envoyé sur demande par WhatsApp)
+  RIB: "",                  // ne rien mettre ici : les coordonnées bancaires sont saisies dans gestion.html (table infos_virement, clients validés seulement)
   ORDRE_CHEQUE: "VRAICHAN SARL",
   WHATSAPP: "2250758866886",
   FIXE: "27 22 49 82 31",

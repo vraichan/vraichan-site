@@ -21,6 +21,14 @@
     if (r.error) { msg("m-connexion", "E-mail ou mot de passe incorrect."); return; }
     charger();
   };
+  $("f-virement").onsubmit = async function (e) {
+    e.preventDefault();
+    var d = { maj_le: new Date().toISOString() };
+    ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { d[k] = $("v-" + k).value.trim(); });
+    var r = await sb.from("infos_virement").update(d).eq("id", 1).select();
+    if (r.error || !r.data || !r.data.length) msg("m-virement", "Non enregistré : seul le gérant peut modifier ces coordonnées.");
+    else msg("m-virement", "Coordonnées enregistrées : vos clients validés les voient dans leur espace.", true);
+  };
   $("lien-deco").onclick = async function (e) { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
   document.querySelectorAll("#filtre button").forEach(function (b) {
     b.onclick = function () {
@@ -42,6 +50,8 @@
     var r2 = await sb.from("commandes_pro").select("*").order("cree_le", { ascending: false }).limit(500);
     commandes = r2.data || [];
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
+    var iv = await sb.from("infos_virement").select("*").maybeSingle();
+    if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
     tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres();
   }
 
