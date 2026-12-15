@@ -59,12 +59,13 @@
     msg("m-ouvrir", "Envoi en cours…", true);
     var s = await sb.auth.getSession();
     if (!s.data.session) {
-      var r = await sb.auth.signUp({ email: f.mail, password: $("mdp").value });
+      try { localStorage.setItem("vraichan_fiche", JSON.stringify(f)); } catch (x) {}
+      var r = await sb.auth.signUp({ email: f.mail, password: $("mdp").value,
+        options: { emailRedirectTo: location.href.split("#")[0].split("?")[0] } });
       if (r.error) { msg("m-ouvrir", r.error.message.indexOf("registered") >= 0 ? "Cet e-mail a déjà un compte : utilisez « J'ai déjà un compte »." : r.error.message); return; }
       if (!r.data.session) { msg("m-ouvrir", "Confirmez votre e-mail (lien reçu), puis connectez-vous pour terminer la demande.", true); return; }
     }
-    var q = await sb.rpc("demander_compte", { p_raison_sociale: f.raison, p_rccm: f.rccm, p_ncc: f.ncc, p_type: f.type,
-      p_contact: f.contact, p_telephone: f.tel, p_whatsapp: f.wa, p_commune: f.commune, p_quartier: f.quartier, p_besoin: f.besoin });
+    var q = await envoyerDemande(f);
     if (q.error) { msg("m-ouvrir", q.error.message); return; }
     msg("m-ouvrir", "Demande enregistrée.", true);
     // Prévenir VRAICHAN tout de suite
@@ -89,6 +90,12 @@
   };
   $("lien-deco").onclick = async function (e) { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
 
+  function envoyerDemande(f) {
+    return sb.rpc("demander_compte", { p_raison_sociale: f.raison, p_rccm: f.rccm, p_ncc: f.ncc, p_type: f.type,
+      p_contact: f.contact, p_telephone: f.tel, p_whatsapp: f.wa, p_commune: f.commune, p_quartier: f.quartier, p_besoin: f.besoin })
+      .then(function (q) { if (!q.error) { try { localStorage.removeItem("vraichan_fiche"); } catch (x) {} } return q; });
+  }
+
   // ---------- Chargement selon l'état du compte ----------
   async function charger() {
     var s = await sb.auth.getSession();
@@ -97,7 +104,12 @@
     $("bloc-identifiants").classList.add("cache");
     var r = await sb.from("client_moi").select("*").maybeSingle();
     moi = r.data;
-    if (!moi) {   // connecté mais fiche pas encore remplie
+    if (!moi) {   // connecté mais fiche pas encore envoyée
+      var garde = null; try { garde = JSON.parse(localStorage.getItem("vraichan_fiche") || "null"); } catch (x) {}
+      if (garde && garde.contact) {   // fiche remplie avant la confirmation de l'e-mail : on l'envoie maintenant
+        var q = await envoyerDemande(garde);
+        if (!q.error) { window.open(wa(texteDemande(garde) + "\n(Demande enregistrée sur vraichan.com/compte.html)"), "_blank"); return charger(); }
+      }
       voir("v-accueil");
       document.querySelector(".onglets").classList.add("cache");
       $("o-connexion").classList.add("cache"); $("o-ouvrir").classList.remove("cache");
