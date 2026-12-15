@@ -147,6 +147,33 @@
     });
   }
 
+  // Fenêtre intégrée à la page (remplace les fenêtres grises du navigateur, pratiques sur téléphone).
+  function fenetre(titre, texte, champs, okLib) {
+    return new Promise(function (fin) {
+      var f = document.createElement("div"); f.className = "fen";
+      f.innerHTML = "<form class='fen-boite'><h3>" + esc(titre) + "</h3>" + (texte ? "<p class='muted'>" + texte + "</p>" : "") +
+        (champs || []).map(function (c) {
+          var e = c.options ? "<select name='" + c.id + "'>" + c.options.map(function (o) { return "<option value='" + o[0] + "'" + (o[0] === c.value ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"
+            : "<input name='" + c.id + "' inputmode='" + (c.num ? "numeric" : "text") + "' value='" + esc(c.value == null ? "" : String(c.value)) + "'" + (c.req ? " required" : "") + ">";
+          return "<label>" + esc(c.label) + e + "</label>";
+        }).join("") + "<div class='fen-btns'><button type='button' class='btn l' data-x='1'>Retour</button><button class='btn v' type='submit'>" + esc(okLib || "Valider") + "</button></div></form>";
+      document.body.appendChild(f);
+      var fo = f.querySelector("form"), i = fo.querySelector("input,select"); if (i) { i.focus(); if (i.select) i.select(); }
+      var ferme = function (v) { f.remove(); fin(v); };
+      f.querySelector("[data-x]").onclick = function () { ferme(null); };
+      f.onclick = function (e) { if (e.target === f) ferme(null); };
+      fo.onsubmit = function (e) { e.preventDefault(); var v = {}; (champs || []).forEach(function (c) { v[c.id] = fo.elements[c.id].value.trim(); }); ferme(v); };
+    });
+  }
+  function nombre(v) { return Math.round(Number(String(v || "").replace(/[\s  .]/g, "").replace(",", "."))); }
+  // Total estimé envoyé par le site ou l'appli (« Total estimé : 1 660 000 F »), pour pré-remplir le chiffrage.
+  function estime(c) {
+    var d = (extra[c.id] && extra[c.id].detail) || {}, tout = JSON.stringify(d);
+    var m = tout.match(/Total estim[ée]+\s*:\s*([\d\s  .]+)/i);
+    if (m) return nombre(m[1]);
+    var t = 0; (c.lignes || []).forEach(function (l) { t += (Number(l.prix) || 0) * (Number(l.qte) || 0); }); return t || "";
+  }
+
   function tableCommandes() {
     var liste = commandes.filter(function (c) {
       if (filtre === "retard") return enRetard(c);
@@ -155,23 +182,25 @@
     });
     $("t-commandes").innerHTML = liste.length ? liste.map(function (c) {
       var r = reste(c), act = "";
-      if (c.statut === "nouvelle") act += "<button class='btn v p' data-s='confirmee'>Confirmer</button> ";
+      var aChiffrer = !(Number(c.total) > 0) && c.statut !== "annulee";
+      if (aChiffrer) act += "<button class='btn v p' data-chif='" + estime(c) + "'>Chiffrer</button> ";
+      else if (c.statut === "nouvelle") act += "<button class='btn v p' data-s='confirmee'>Confirmer</button> ";
       if (c.statut === "nouvelle" || c.statut === "confirmee") act += "<button class='btn l p' data-s='livree'>Livrée</button> <button class='btn l p' data-s='annulee'>Annuler</button> ";
-      if (r > 0 && c.statut !== "annulee") act += "<button class='btn o p' data-pay='1'>Paiement reçu</button>";
+      if (!aChiffrer && r > 0 && c.statut !== "annulee") act += "<button class='btn o p' data-pay='1'>Paiement reçu</button>";
       var ex = extra[c.id] || {}, cl = ex.clients || {}, tel = String(cl.whatsapp || cl.telephone || "").replace(/\D/g, "");
       if (tel.length === 10) tel = "225" + tel;
       if (ex.devis_pdf_url && /^https:\/\//.test(ex.devis_pdf_url)) act += " <a class='btn l p' target='_blank' rel='noopener' href='" + esc(ex.devis_pdf_url) + "'>Devis</a>";
       if (Number(c.montant_paye) > 0) act += " <a class='btn l p' target='_blank' href='recu.html?c=" + encodeURIComponent(c.id) + "'>Reçu</a>";
       if (tel) act += " <a class='btn v p' target='_blank' rel='noopener' href='https://wa.me/" + tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL au sujet de votre demande " + c.ref + ".\n\ncontact@vraichan.com") + "'>WhatsApp</a>";
-      return "<tr data-id='" + c.id + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
+      return "<tr data-id='" + c.id + "' data-ref='" + esc(c.ref) + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
         "</span></td><td>" + esc(nomClient(c.client_id, c)) + "<br><span class='muted'>" + esc(c.lieu_livraison || "") + "</span></td><td>" +
         produits(c) + "</td><td>" + (Number(c.total) > 0 ? F(c.total) : "<span class='muted'>À chiffrer</span>") +
-        "</td><td>" + (r > 0 ? F(r) : "Payé") + "</td><td>" + D(c.echeance) + "</td><td><span class='badge " + (enRetard(c) ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) +
+        "</td><td>" + (aChiffrer ? "–" : r > 0 ? F(r) : "Payé") + "</td><td>" + D(c.echeance) + "</td><td><span class='badge " + (enRetard(c) ? "retard'>En retard" : c.statut + "'>" + LIB[c.statut]) +
         "</span></td><td>" + act + "</td></tr>";
     }).join("") : "<tr><td colspan='8' class='muted'>Rien à afficher.</td></tr>";
     document.querySelectorAll("#t-commandes [data-s]").forEach(function (b) {
       b.onclick = async function () {
-        if (b.dataset.s === "annulee" && !confirm("Annuler cette commande ?")) return;
+        if (b.dataset.s === "annulee" && !(await fenetre("Annuler " + b.closest("tr").dataset.ref + " ?", "La commande restera visible dans « Toutes », avec le statut Annulée.", [], "Oui, annuler"))) return;
         var r = await sb.rpc("changer_statut_commande", { p_commande: b.closest("tr").dataset.id, p_statut: b.dataset.s });
         msg("m-gestion", r.error ? r.error.message : "Commande mise à jour.", !r.error); if (!r.error) charger();
       };
@@ -179,11 +208,24 @@
     document.querySelectorAll("#t-commandes [data-pay]").forEach(function (b) {
       b.onclick = async function () {
         var tr = b.closest("tr");
-        var m = prompt("Montant reçu (reste " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
-        var moyen = prompt("Moyen : wave (Wave ou Orange Money), virement, cheque, especes", tr.dataset.reg || "wave"); if (!moyen) return;
-        var ref = prompt("Référence (n° de chèque, ID transaction…)", "") || "";
-        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: moyen.trim(), p_ref: ref });
+        var v = await fenetre("Paiement reçu – " + tr.dataset.ref, "Reste à payer : <b>" + F(Number(tr.dataset.reste)) + "</b>", [
+          { id: "m", label: "Montant reçu (F CFA)", value: tr.dataset.reste, num: true, req: true },
+          { id: "moyen", label: "Moyen", value: tr.dataset.reg || "wave", options: [["wave", "Wave ou Orange Money"], ["virement", "Virement"], ["cheque", "Chèque"], ["especes", "Espèces"]] },
+          { id: "ref", label: "Référence (n° de chèque, ID de transaction…)", value: "" }], "Enregistrer le paiement");
+        if (!v) return;
+        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: nombre(v.m), p_moyen: v.moyen, p_ref: v.ref });
         msg("m-gestion", r.error ? r.error.message : "Paiement enregistré.", !r.error); if (!r.error) charger();
+      };
+    });
+    document.querySelectorAll("#t-commandes [data-chif]").forEach(function (b) {
+      b.onclick = async function () {
+        var tr = b.closest("tr");
+        var v = await fenetre("Chiffrer " + tr.dataset.ref, "Montant total TTC à facturer au client, transport compris. Le montant estimé par le site est pré-rempli : corrige-le si besoin. La demande passe ensuite en « Confirmée ».",
+          [{ id: "t", label: "Total TTC (F CFA)", value: b.dataset.chif, num: true, req: true }], "Enregistrer le montant");
+        if (!v) return;
+        var n = nombre(v.t); if (!(n > 0)) { msg("m-gestion", "Montant invalide."); return; }
+        var r = await sb.rpc("chiffrer_commande", { p_commande: tr.dataset.id, p_total: n });
+        msg("m-gestion", r.error ? r.error.message : tr.dataset.ref + " chiffrée à " + F(n) + ". Tu peux maintenant encaisser ou envoyer le lien de paiement.", !r.error); if (!r.error) charger();
       };
     });
   }
@@ -211,12 +253,14 @@
     document.querySelectorAll("#t-virements [data-vir]").forEach(function (b) {
       b.onclick = async function () {
         var tr = b.closest("tr");
-        var m = prompt("Montant reçu sur le compte AFG pour " + tr.dataset.ref + " (attendu " + F(Number(tr.dataset.reste)) + ")", tr.dataset.reste); if (m === null) return;
-        var ref = prompt("Référence du virement sur le relevé (facultatif)", "") || "";
-        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: Math.round(Number(String(m).replace(/\s/g, ""))), p_moyen: "virement", p_ref: ref });
+        var v = await fenetre("Virement reçu – " + tr.dataset.ref, "Montant attendu : <b>" + F(Number(tr.dataset.reste)) + "</b>. Vérifie-le sur ton relevé AFG.", [
+          { id: "m", label: "Montant reçu sur le compte AFG (F CFA)", value: tr.dataset.reste, num: true, req: true },
+          { id: "ref", label: "Référence du virement sur le relevé (facultatif)", value: "" }], "Enregistrer le virement");
+        if (!v) return;
+        var r = await sb.rpc("enregistrer_paiement", { p_commande: tr.dataset.id, p_montant: nombre(v.m), p_moyen: "virement", p_ref: v.ref });
         if (r.error) { msg("m-gestion", r.error.message); return; }
         msg("m-gestion", "Virement enregistré pour " + tr.dataset.ref + ".", true);
-        if (tr.dataset.tel && confirm("Envoyer le reçu de paiement au client sur WhatsApp ?"))
+        if (tr.dataset.tel && await fenetre("Envoyer le reçu au client ?", "Le client reçoit sur WhatsApp la confirmation et le lien de son reçu.", [], "Envoyer sur WhatsApp"))
           window.open("https://wa.me/" + tr.dataset.tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL confirme la réception de votre virement pour la commande " + tr.dataset.ref +
             ". Merci ! Votre reçu (connexion à votre compte pro) : https://vraichan.com/recu.html?c=" + tr.dataset.id + "\n\ncontact@vraichan.com"), "_blank");
         charger();
