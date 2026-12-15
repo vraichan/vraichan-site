@@ -76,7 +76,7 @@
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
-    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres(); tableCredit();
+    tableClients(); tableCommandes(); tableProduits(r3.data || []); chiffres(); tableCredit(); tableEquipe();
   }
 
   // Crédit par client : calculé par la base (fonction suivi_credit, réservée à l'équipe), retards en premier.
@@ -202,6 +202,16 @@
         msg("m-gestion", r.error ? r.error.message : "Produit enregistré.", !r.error);
       };
     });
+  }
+
+  // Équipe : lecture seule (table equipe, visible par l'équipe uniquement).
+  async function tableEquipe() {
+    var r = await sb.from("equipe").select("nom, role, created_at").order("created_at");
+    var d = r.data || [];
+    var lib = { gerant: "Gérant", assistant: "Assistant" };
+    $("t-equipe").innerHTML = d.length ? d.map(function (m) {
+      return "<tr><td>" + esc(m.nom) + "</td><td>" + esc(lib[m.role] || m.role) + "</td><td>" + D(m.created_at) + "</td></tr>";
+    }).join("") : "<tr><td colspan='3' class='muted'>" + esc(r.error ? r.error.message : "Aucun membre.") + "</td></tr>";
   }
 
   charger();
