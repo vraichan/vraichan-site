@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compte pro VRAICHAN – ligne d'achat à crédit</title>
-<meta name="description" content="Quincailleries, chantiers, entreprises : ouvrez votre compte pro VRAICHAN, commandez ciment et fer, suivez vos commandes et votre ligne de crédit.">
-<meta property="og:title" content="Compte pro VRAICHAN – ligne d'achat à crédit">
+<title>Compte pro VRAICHAN – commandes en ligne</title>
+<meta name="description" content="Quincailleries, chantiers, entreprises : ouvrez votre compte pro VRAICHAN, commandez ciment et fer, suivez vos commandes et vos paiements.">
+<meta property="og:title" content="Compte pro VRAICHAN – commandes en ligne">
 <meta property="og:description" content="Quincailleries, chantiers, entreprises : commandez ciment et fer en ligne et réglez par virement ou chèque. WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31.">
 <meta property="og:image" content="https://vraichan.com/logo-og.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -20,7 +20,7 @@
 
 <main><div class="wrap">
   <h1>Compte pro VRAICHAN</h1>
-  <p class="lead">Quincailleries, chantiers, entreprises, revendeurs : ouvrez votre compte, commandez en quelques clics et, après validation, profitez d'une ligne d'achat à crédit.</p>
+  <p class="lead">Quincailleries, chantiers, entreprises, revendeurs : ouvrez votre compte, commandez en quelques clics et suivez vos commandes. Livraison après réception de l'argent.</p>
 
   <!-- Vue : pas encore de compte / pas connecté -->
   <section id="v-accueil" class="cache">
@@ -55,7 +55,7 @@
           <div><label for="mail">E-mail (sert d'identifiant) *</label><input id="mail" type="email" autocomplete="email"></div>
           <div><label for="mdp">Mot de passe (8 caractères mini) *</label><input id="mdp" type="password" minlength="8" autocomplete="new-password"></div>
         </div>
-        <p class="muted">Votre compte est vérifié par VRAICHAN (RCCM, pièce du gérant) avant toute commande à crédit. Le plafond de crédit est fixé par VRAICHAN.</p>
+        <p class="muted">Votre compte est vérifié par VRAICHAN (RCCM, pièce du gérant). Paiement à la commande, livraison après réception de l'argent.</p>
         <button class="btn v" type="submit">Envoyer ma demande</button>
         <div class="msg" id="m-ouvrir"></div>
       </form>
@@ -86,10 +86,10 @@
   <section id="v-client" class="cache">
     <div id="alerte-retard" class="alerte r cache">Une facture à crédit a dépassé son échéance : les nouvelles commandes à crédit sont bloquées jusqu'au règlement.</div>
     <div class="chiffres">
-      <div class="chiffre"><small>Plafond de crédit</small><b id="k-plafond">–</b></div>
-      <div class="chiffre"><small>Crédit utilisé</small><b id="k-encours">–</b></div>
-      <div class="chiffre"><small>Crédit disponible</small><b id="k-dispo">–</b></div>
-      <div class="chiffre"><small>Délai de paiement</small><b id="k-delai">–</b></div>
+      <div class="chiffre cache"><small>Plafond de crédit</small><b id="k-plafond">–</b></div>
+      <div class="chiffre cache"><small>Crédit utilisé</small><b id="k-encours">–</b></div>
+      <div class="chiffre cache"><small>Crédit disponible</small><b id="k-dispo">–</b></div>
+      <div class="chiffre cache"><small>Délai de paiement</small><b id="k-delai">–</b></div>
     </div>
 
     <h2>Nouvelle commande</h2>
@@ -100,7 +100,7 @@
         <div class="deux">
           <div><label for="lieu">Lieu de livraison *</label><input id="lieu" required placeholder="Commune, quartier, repère"></div>
           <div><label for="mode">Paiement</label>
-            <select id="mode"><option value="comptant">Comptant (à la commande)</option><option value="credit">Sur ma ligne de crédit</option></select></div>
+            <select id="mode"><option value="comptant">Comptant (à la commande)</option></select></div>
         </div>
         <div class="deux">
           <div><label for="reglement">Je règle par</label>
