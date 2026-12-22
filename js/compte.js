@@ -172,7 +172,7 @@
     var v = $("reglement").value, t;
     if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Payez par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), puis envoyez la capture du paiement sur WhatsApp avec la référence de la commande. Encaissement validé par VRAICHAN à réception.";
     else if (v === "virement") t = texteVirement(false) + " Mettez la référence de la commande dans le libellé du virement. Encaissement validé par VRAICHAN à réception.";
-    else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis à la livraison ou au dépôt. Encaissement validé par VRAICHAN.";
+    else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis au dépôt avant la livraison. Encaissement validé par VRAICHAN.";
     $("aide-reglement").textContent = t;
   }
   $("reglement").onchange = aideReglement; aideReglement();
