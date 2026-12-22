@@ -1,6 +1,7 @@
-:root{--g:#3e732b;--gd:#2b5420;--gl:#eef5ea;--o:#e8892b;--t:#1d2a18;--m:#5b6657;--r:#c0392b}
+@font-face{font-family:Archivo;src:url(../font/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--g:#3e732b;--gd:#24471b;--gl:#eef3ea;--o:#f09a3e;--t:#1a2416;--m:#566251;--r:#c0392b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--t);line-height:1.5;background:#f6f9f4}
+body{font-family:Archivo,Roboto,Arial,sans-serif;color:var(--t);line-height:1.5;background:#f6f9f4}
 a{color:var(--g)}
 header{background:#fff;border-bottom:1px solid #e3e9df}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
@@ -11,7 +12,7 @@ main{padding:24px 0 80px}
 h1{font-size:26px;margin-bottom:6px}
 h2{font-size:20px;margin:22px 0 10px;color:var(--gd)}
 .lead{color:var(--m);margin-bottom:18px}
-.carte{background:#fff;border:1px solid #e1e8dc;border-radius:14px;padding:18px;margin-bottom:16px}
+.carte{background:#fff;border:1px solid #e1e8dc;border-radius:8px;padding:18px;margin-bottom:16px}
 .onglets{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .onglets button{background:#fff;border:2px solid var(--g);color:var(--g);border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer}
 .onglets button.actif{background:var(--g);color:#fff}
@@ -20,7 +21,7 @@ form{display:grid;gap:10px}
 label{font-weight:600;font-size:14px;display:block;margin-bottom:3px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #cfd8ca;border-radius:9px;font:inherit;background:#fff}
 .btn{display:inline-block;border:0;cursor:pointer;padding:12px 18px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;text-align:center}
-.btn.v{background:var(--g);color:#fff}.btn.wa{background:#1fa855;color:#fff}.btn.o{background:var(--o);color:#fff}
+.btn.v{background:var(--g);color:#fff}.btn.wa{background:#157a3c;color:#fff}.btn.o{background:var(--o);color:var(--t)}
 .btn.l{background:#fff;color:var(--g);border:2px solid var(--g)}.btn.p{padding:7px 11px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
 .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
