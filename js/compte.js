@@ -143,11 +143,15 @@
   }
 
   // ---------- Commande ----------
+  /* Prix du ciment et transport séparés (décision du 24/12/2026). Dans la base, les lignes Dangote livrées comptent
+     le ciment et 4 000 F/t de transport jusqu'à Abidjan en un seul prix : ici on montre les deux, sans changer le total. */
+  function dangoteCamion(p) { return /dangote/i.test(p.marque + " " + p.libelle) && /votre camion/i.test(p.libelle); }
+  function transportInclus(p) { return /dangote/i.test(p.marque + " " + p.libelle) && !dangoteCamion(p) && (Number(p.prix) === 79000 || Number(p.prix) === 85000) ? 4000 : 0; }
   function ajouterLigne() {
     var d = document.createElement("div");
     d.className = "ligne-cmd";
     d.innerHTML = "<div><label>Produit</label><select class='l-p'>" + produits.map(function (p) {
-      return "<option value='" + esc(p.code) + "'>" + esc(p.libelle) + " – " + F(p.prix) + "/" + esc(p.unite) + "</option>"; }).join("") +
+      return "<option value='" + esc(p.code) + "'>" + esc(p.libelle) + " – " + F(p.prix - transportInclus(p)) + "/" + esc(p.unite) + (transportInclus(p) ? " + transport Abidjan " + F(transportInclus(p)) + "/" + esc(p.unite) : "") + "</option>"; }).join("") +
       "</select></div><div><label>Quantité</label><input class='l-q' type='number' min='0' step='1' inputmode='numeric'></div>" +
       "<button type='button' class='btn l p l-x' title='Retirer'>×</button>";
     $("lignes").appendChild(d);
@@ -178,12 +182,17 @@
   $("reglement").onchange = aideReglement; aideReglement();
   function totalEstime() {
     var t = lignes().reduce(function (s, l) { var p = produits.find(function (x) { return x.code === l.code; }); return s + (p ? p.prix * l.qte : 0); }, 0);
+    var tr = transportCommande();
+    $("detail-total").textContent = tr ? "Ciment : " + F(t - tr) + " · Transport jusqu'à Abidjan, à part : " + F(tr) + ($("zone").value === "Autre ville" ? " (autre ville : transport ajusté par VRAICHAN)" : "") : "";
     $("total").textContent = F(t);
     return t;
   }
+  function transportCommande() { return lignes().reduce(function (s, l) { var p = produits.find(function (x) { return x.code === l.code; }); return s + (p ? transportInclus(p) * l.qte : 0); }, 0); }
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   function refusLivraison() {
-    var zone = $("zone").value; if (zone === "Avec mon camion") return "";
+    var zone = $("zone").value, ps = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(Boolean);
+    if (zone === "Avec mon camion") return ps.some(transportInclus) ? "Avec votre camion, prenez la ligne Dangote « à charger à l'usine » : vous n'avez pas de transport à payer." : "";
+    if (ps.some(dangoteCamion)) return "Pour être livré, prenez la ligne Dangote avec transport. La ligne « à charger à l'usine » est pour votre camion.";
     var noms = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(function (p) {
       var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t)); }).map(function (p) { return p.libelle; });
     return noms.length ? noms.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion », ou prenez du ciment Dangote pour être livré." : "";
@@ -192,7 +201,7 @@
   $("zone").onchange = function () {
     var camion = $("zone").value === "Avec mon camion";
     $("bloc-lieu").classList.toggle("cache", camion); $("lieu").required = !camion;
-    msg("m-commande", refusLivraison());
+    totalEstime(); msg("m-commande", refusLivraison());
   };
   $("f-commande").onsubmit = async function (e) {
     e.preventDefault();
@@ -207,9 +216,10 @@
     var reg = $("reglement").value;
     msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme la livraison." +
       (reg === "virement" ? " Libellé du virement : " + c.ref + ". Coordonnées et ordre de virement : bouton « Payer par virement » dans Mes commandes." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
+    var tr = transportCommande();
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
-      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + lieuComplet()), "_blank");
+      (tr ? "\nCiment : " + F(c.total - tr) + "\nTransport jusqu'à Abidjan : " + F(tr) : "") + "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + lieuComplet()), "_blank");
     $("lignes").innerHTML = ""; ajouterLigne(); totalEstime();
     charger();
   };
