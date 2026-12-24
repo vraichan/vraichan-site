@@ -98,7 +98,7 @@
         <div id="lignes"></div>
         <div><button class="btn l p" type="button" id="ajout-ligne">+ Ajouter un produit</button></div>
         <div class="deux">
-          <div><label for="lieu">Lieu de livraison *</label><input id="lieu" required placeholder="Commune, quartier, repère"></div>
+          <div><label for="lieu">Lieu de livraison *</label><input id="lieu" required placeholder="Commune, quartier, repère, ou « mon camion »"></div>
           <div><label for="mode">Paiement</label>
             <select id="mode"><option value="comptant">Comptant (à la commande)</option></select></div>
         </div>
@@ -107,7 +107,8 @@
             <select id="reglement"><option value="wave">Wave ou Orange Money</option><option value="virement">Virement bancaire</option><option value="cheque">Chèque</option></select></div>
           <div><p class="muted" id="aide-reglement"></p></div>
         </div>
-        <p><b>Total estimé : <span id="total">0 F</span></b> <span class="muted">— prix livrés, recalculés par VRAICHAN à la validation.</span></p>
+        <p><b>Total estimé : <span id="total">0 F</span></b> <span class="muted">— recalculé par VRAICHAN à la validation.</span></p>
+        <p class="muted">Ciment Bélier et Guépard : prix avec votre camion, transport en plus si vous êtes livré. En 42.5 à Abidjan, ils se prennent seulement avec votre camion : écrivez « mon camion » dans le lieu de livraison.</p>
         <p class="muted">Fer à béton, peinture et autres produits : sur devis, par <a href="https://wa.me/2250758866886">WhatsApp</a>.</p>
         <button class="btn v" type="submit">Passer la commande</button>
         <div class="msg" id="m-commande"></div>
