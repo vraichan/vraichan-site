@@ -20,7 +20,7 @@
 
 <main><div class="wrap">
   <h1>Compte pro VRAICHAN</h1>
-  <p class="lead">Quincailleries, chantiers, entreprises, revendeurs : ouvrez votre compte, commandez en quelques clics et suivez vos commandes. Livraison après réception de l'argent.</p>
+  <p class="lead">Quincailleries, chantiers, entreprises, revendeurs : ouvrez votre compte, commandez en quelques clics et suivez vos commandes. Livraison en option. Enlèvement ou livraison après réception de l'argent.</p>
 
   <!-- Vue : pas encore de compte / pas connecté -->
   <section id="v-accueil" class="cache">
@@ -55,7 +55,7 @@
           <div><label for="mail">E-mail (sert d'identifiant) *</label><input id="mail" type="email" autocomplete="email"></div>
           <div><label for="mdp">Mot de passe (8 caractères mini) *</label><input id="mdp" type="password" minlength="8" autocomplete="new-password"></div>
         </div>
-        <p class="muted">Votre compte est vérifié par VRAICHAN (RCCM, pièce du gérant). Paiement à la commande, livraison après réception de l'argent.</p>
+        <p class="muted">Votre compte est vérifié par VRAICHAN (RCCM, pièce du gérant). Paiement à la commande, enlèvement ou livraison après réception de l'argent.</p>
         <button class="btn v" type="submit">Envoyer ma demande</button>
         <div class="msg" id="m-ouvrir"></div>
       </form>
@@ -98,9 +98,10 @@
         <div id="lignes"></div>
         <div><button class="btn l p" type="button" id="ajout-ligne">+ Ajouter un produit</button></div>
         <div class="deux">
-          <div><label for="zone">Livraison *</label>
-            <select id="zone"><option value="Abidjan">Livré à Abidjan</option><option value="Autre ville">Livré dans une autre ville</option><option value="Avec mon camion">Je viens avec mon camion</option></select></div>
-          <div id="bloc-lieu"><label for="lieu">Lieu de livraison *</label><input id="lieu" required placeholder="Commune ou ville, quartier, repère"></div>
+          <div><label for="zone">Livraison, en option</label>
+            <select id="zone"><option value="Avec mon camion">Sans livraison, je viens avec mon camion</option><option value="Abidjan">Ajouter la livraison à Abidjan</option><option value="Autre ville">Ajouter la livraison dans une autre ville</option></select>
+            <a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20" style="display:inline-block;margin-top:8px">Pas de camion ? Parlons-en sur WhatsApp</a></div>
+          <div id="bloc-lieu" class="cache"><label for="lieu">Lieu de livraison *</label><input id="lieu" placeholder="Commune ou ville, quartier, repère"></div>
           <div><label for="mode">Paiement</label>
             <select id="mode"><option value="comptant">Comptant (à la commande)</option></select></div>
         </div>
@@ -111,7 +112,7 @@
         </div>
         <p class="muted" id="detail-total"></p>
         <p><b>Total estimé : <span id="total">0 F</span></b> <span class="muted">— recalculé par VRAICHAN à la validation.</span></p>
-        <p class="muted">Ciment Bélier : seulement avec votre camion. Ciment Guépard : prix du ciment seul, transport à part si vous êtes livré hors d'Abidjan ; à Abidjan, seulement avec votre camion. Ciment Dangote : le transport est à part, sur sa propre ligne.</p>
+        <p class="muted">Ciment Bélier : seulement avec votre camion. Ciment Guépard : prix du ciment seul, livraison en option hors d'Abidjan ; à Abidjan, seulement avec votre camion. Ciment Dangote : prix du ciment seul, la livraison s'ajoute sur sa propre ligne si vous la choisissez.</p>
         <p class="muted">Fer à béton, peinture et autres produits : sur devis, par <a href="https://wa.me/2250758866886">WhatsApp</a>.</p>
         <button class="btn v" type="submit">Passer la commande</button>
         <div class="msg" id="m-commande"></div>
@@ -141,6 +142,6 @@
 
 <script src="js/config-comptes.js?v=20261215b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/compte.js?v=20261224e"></script>
+<script src="js/compte.js?v=20261224f"></script>
 </body>
 </html>
