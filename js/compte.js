@@ -133,6 +133,8 @@
     if (!produits.length) {
       var p = await sb.from("produits_pro").select("*").eq("actif", true).eq("commande_pro", true).order("ordre");
       produits = p.data || [];
+      // Bélier : plus de palier 40 t depuis le 24/12/2026, la ligne « 20 à 39 t » vaut dès 20 t.
+      produits.forEach(function (x) { if (/b[ée]lier/i.test(x.marque + " " + x.libelle)) x.libelle = x.libelle.replace("20 à 39 t", "20 t et plus"); });
       if (!$("lignes").children.length) ajouterLigne();
     }
     if (!virement) { var iv = await sb.from("infos_virement").select("*").maybeSingle(); virement = iv.data || {}; aideReglement(); }
