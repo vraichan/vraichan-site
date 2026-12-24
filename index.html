@@ -199,8 +199,8 @@ footer a{color:#fff}
   </div>
   <ol class="etapes">
     <li><b>Vous envoyez votre commande</b><span>Sur WhatsApp, dans le catalogue en ligne ou par téléphone.</span></li>
-    <li><b>Nous confirmons</b><span>La disponibilité, le total et la livraison.</span></li>
-    <li><b>Vous payez</b><span>Wave, Orange Money, virement ou chèque.</span></li>
+    <li><b>Vous payez</b><span>Au prix du site : Wave, Orange Money, virement ou chèque.</span></li>
+    <li><b>Nous organisons la livraison</b><span>Jour et lieu fixés avec vous.</span></li>
     <li><b>Nous livrons</b><span>Dès que l'argent est reçu sur notre compte.</span></li>
   </ol>
 </div></section>
@@ -377,7 +377,7 @@ function maj(){
  if(ok&&suivant)note='Dès '+suivant[0]+' t, la tonne baisse de '+F(pu-suivant[1])+'.';
  $('c-note').textContent=note;
  $('c-wa').textContent=ok?'Commander sur WhatsApp':'Demander conseil sur WhatsApp';
- var m='Bonjour VRAICHAN, je souhaite '+(ok?'commander':'un devis')+' :\n- Ciment '+c.n+' : '+t+' t ('+t*20+' sacs)\n- '+(cam?'Je viens avec mon camion':'Livraison : '+v[0]+'\n- Déchargement : '+(d?'par VRAICHAN (option, prix à confirmer)':'par mes soins'))+(ok?'\n- Total estimé sur vraichan.com : '+F(tot).replace(/\u00a0/g,' ')+' TTC':'')+'\n\nMerci de me confirmer la disponibilité et la livraison.';
+ var m='Bonjour VRAICHAN, je souhaite '+(ok?'commander':'un devis')+' :\n- Ciment '+c.n+' : '+t+' t ('+t*20+' sacs)\n- '+(cam?'Je viens avec mon camion':'Livraison : '+v[0]+'\n- Déchargement : '+(d?'par VRAICHAN (option, prix à confirmer)':'par mes soins'))+(ok?'\n- Total estimé sur vraichan.com : '+F(tot).replace(/\u00a0/g,' ')+' TTC':'')+'\n\nMerci de me confirmer la livraison.';
  $('c-wa').href='https://wa.me/2250758866886?text='+encodeURIComponent(m);
 }
 ['c-ciment','c-t','c-ville','c-d'].forEach(function(i){$(i).addEventListener('input',maj);$(i).addEventListener('change',maj)});
