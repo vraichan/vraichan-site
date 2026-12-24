@@ -181,11 +181,11 @@
     $("total").textContent = F(t);
     return t;
   }
-  /* Bélier partout, et Guépard 42.5 à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
+  /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   function refusLivraison() {
     var zone = $("zone").value; if (zone === "Avec mon camion") return "";
     var noms = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(function (p) {
-      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t) && /42[.,]5/.test(t)); }).map(function (p) { return p.libelle; });
+      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t)); }).map(function (p) { return p.libelle; });
     return noms.length ? noms.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion », ou prenez du ciment Dangote pour être livré." : "";
   }
   function lieuComplet() { var z = $("zone").value, l = $("lieu").value.trim(); return z === "Avec mon camion" ? z : z + " : " + l; }
