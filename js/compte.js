@@ -181,12 +181,27 @@
     $("total").textContent = F(t);
     return t;
   }
+  /* Bélier et Guépard 42.5 : à Abidjan, seulement avec le camion du client (décision du 24/12/2026). */
+  function refusAbidjan() {
+    if ($("zone").value !== "Abidjan") return "";
+    var noms = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(function (p) {
+      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier|gu[ée]pard/i.test(t) && /42[.,]5/.test(t); }).map(function (p) { return p.libelle; });
+    return noms.length ? "À Abidjan, " + noms.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion » ou une autre ville. Le Dangote 42.5, lui, est livré à Abidjan." : "";
+  }
+  function lieuComplet() { var z = $("zone").value, l = $("lieu").value.trim(); return z === "Avec mon camion" ? z : z + " : " + l; }
+  $("zone").onchange = function () {
+    var camion = $("zone").value === "Avec mon camion";
+    $("bloc-lieu").classList.toggle("cache", camion); $("lieu").required = !camion;
+    msg("m-commande", refusAbidjan());
+  };
   $("f-commande").onsubmit = async function (e) {
     e.preventDefault();
     var ls = lignes();
     if (!ls.length) { msg("m-commande", "Indiquez au moins une quantité."); return; }
+    var refus = refusAbidjan();
+    if (refus) { msg("m-commande", refus); return; }
     msg("m-commande", "Envoi…", true);
-    var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: $("lieu").value, p_reglement: $("reglement").value });
+    var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: lieuComplet(), p_reglement: $("reglement").value });
     if (r.error) { msg("m-commande", r.error.message); return; }
     var c = r.data[0];
     var reg = $("reglement").value;
@@ -194,7 +209,7 @@
       (reg === "virement" ? " Libellé du virement : " + c.ref + ". Coordonnées et ordre de virement : bouton « Payer par virement » dans Mes commandes." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
-      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + $("lieu").value), "_blank");
+      "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + "\nLivraison : " + lieuComplet()), "_blank");
     $("lignes").innerHTML = ""; ajouterLigne(); totalEstime();
     charger();
   };
