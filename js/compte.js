@@ -181,24 +181,24 @@
     $("total").textContent = F(t);
     return t;
   }
-  /* Bélier et Guépard 42.5 : à Abidjan, seulement avec le camion du client (décision du 24/12/2026). */
-  function refusAbidjan() {
-    if ($("zone").value !== "Abidjan") return "";
+  /* Bélier partout, et Guépard 42.5 à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
+  function refusLivraison() {
+    var zone = $("zone").value; if (zone === "Avec mon camion") return "";
     var noms = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(function (p) {
-      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier|gu[ée]pard/i.test(t) && /42[.,]5/.test(t); }).map(function (p) { return p.libelle; });
-    return noms.length ? "À Abidjan, " + noms.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion » ou une autre ville. Le Dangote 42.5, lui, est livré à Abidjan." : "";
+      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t) && /42[.,]5/.test(t)); }).map(function (p) { return p.libelle; });
+    return noms.length ? noms.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion », ou prenez du ciment Dangote pour être livré." : "";
   }
   function lieuComplet() { var z = $("zone").value, l = $("lieu").value.trim(); return z === "Avec mon camion" ? z : z + " : " + l; }
   $("zone").onchange = function () {
     var camion = $("zone").value === "Avec mon camion";
     $("bloc-lieu").classList.toggle("cache", camion); $("lieu").required = !camion;
-    msg("m-commande", refusAbidjan());
+    msg("m-commande", refusLivraison());
   };
   $("f-commande").onsubmit = async function (e) {
     e.preventDefault();
     var ls = lignes();
     if (!ls.length) { msg("m-commande", "Indiquez au moins une quantité."); return; }
-    var refus = refusAbidjan();
+    var refus = refusLivraison();
     if (refus) { msg("m-commande", refus); return; }
     msg("m-commande", "Envoi…", true);
     var r = await sb.rpc("passer_commande", { p_lignes: ls, p_mode: $("mode").value, p_lieu: lieuComplet(), p_reglement: $("reglement").value });
