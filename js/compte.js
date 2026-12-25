@@ -260,6 +260,7 @@
         ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : ""
       if (c.reglement === "virement" && reste > 0 && c.statut !== "annulee")
         payer = "<a class='btn o p' href='paiement.html?c=" + encodeURIComponent(c.id) + "'>Payer par virement</a>";
+      if (reste > 0 && c.statut !== "annulee") payer += " <button class='btn v p' data-preuve='" + esc(c.ref) + "'>Envoyer la preuve</button>";
       if (Number(c.montant_paye) > 0) payer += " <a class='btn l p' target='_blank' href='recu.html?c=" + encodeURIComponent(c.id) + "'>Reçu</a>";
       return "<tr><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (REG[c.reglement] || "") + "</span></td><td>" + D(c.cree_le) + "</td><td>" +
         c.lignes.map(function (l) { return esc(l.libelle) + " × " + l.qte + " " + esc(l.unite); }).join("<br>") + "</td><td>" + F(c.total) +
@@ -268,6 +269,8 @@
     }).join("") : "<tr><td colspan='8' class='muted'>Aucune commande pour l'instant.</td></tr>";
     document.querySelectorAll("[data-payer]").forEach(function (b) { b.onclick = function () { payer(b.dataset.payer, Number(b.dataset.reste), b); }; });
 
+    document.querySelectorAll("[data-preuve]").forEach(function (b) { b.onclick = function () { envoyerPreuve(b); }; });
+
     var p = await sb.from("paiements_pro").select("*").order("cree_le", { ascending: false }).limit(100);
     var refs = {}; cs.forEach(function (c) { refs[c.id] = c.ref; });
     var ps = (p.data || []).filter(function (x) { return x.statut !== "en_cours"; });
@@ -275,6 +278,25 @@
       return "<tr><td>" + D(x.confirme_le || x.cree_le) + "</td><td>" + esc(refs[x.commande_id] || "") + "</td><td>" + F(x.montant) +
         "</td><td>" + esc(x.moyen) + "</td><td><span class='badge " + x.statut + "'>" + LIB[x.statut] + "</span></td></tr>";
     }).join("") : "<tr><td colspan='5' class='muted'>Aucun paiement enregistré.</td></tr>";
+  }
+
+  // Preuve de virement ou de paiement : dépôt privé (supabase/preuves-paiement.sql), lisible par le client et l'équipe VRAICHAN.
+  var TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
+  function envoyerPreuve(bouton) {
+    var ch = document.createElement("input"); ch.type = "file"; ch.accept = Object.keys(TYPES).join(",");
+    ch.onchange = async function () {
+      var f = ch.files[0]; if (!f) return;
+      if (!TYPES[f.type]) { alert("Choisissez une photo (JPG, PNG) ou un PDF."); return; }
+      if (f.size > 5242880) { alert("Fichier trop lourd : 5 Mo au maximum."); return; }
+      var texte = bouton.textContent; bouton.disabled = true; bouton.textContent = "Envoi…";
+      var u = await sb.auth.getUser(), id = u.data && u.data.user && u.data.user.id;
+      var r = id ? await sb.storage.from("preuves").upload(id + "/" + bouton.dataset.preuve.replace(/[^A-Za-z0-9-]/g, "") + "_" + Date.now() + "." + TYPES[f.type], f, { contentType: f.type }) : { error: true };
+      bouton.disabled = false;
+      if (r.error) { bouton.textContent = texte; alert("La preuve n'est pas partie. Réessayez, ou envoyez-la sur WhatsApp au 07 58 86 68 86."); return; }
+      bouton.textContent = "Preuve envoyée";
+      alert("Preuve reçue pour la commande " + bouton.dataset.preuve + ". Le paiement est validé quand l'argent est arrivé sur notre compte.");
+    };
+    ch.click();
   }
 
   async function payer(id, reste, bouton) {

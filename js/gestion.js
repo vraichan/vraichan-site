@@ -12,7 +12,7 @@
 
   if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { voir("v-config"); return; }
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
-  var clients = [], commandes = [], extra = {}, filtre = "ouvertes";
+  var clients = [], commandes = [], extra = {}, preuves = {}, filtre = "ouvertes";
   var auj = new Date().toISOString().slice(0, 10);
 
   $("f-connexion").onsubmit = async function (e) {
@@ -70,14 +70,25 @@
     extra = {};
     var ids = commandes.map(function (c) { return c.id; });
     for (var i = 0; i < ids.length; i += 100) {
-      var rx = await sb.from("commandes").select("id, detail, devis_pdf_url, clients(raison_sociale, nom_contact, telephone, whatsapp)").in("id", ids.slice(i, i + 100));
+      var rx = await sb.from("commandes").select("id, detail, devis_pdf_url, clients(raison_sociale, nom_contact, telephone, whatsapp, user_id)").in("id", ids.slice(i, i + 100));
       (rx.data || []).forEach(function (x) { extra[x.id] = x; });
     }
+    await lirePreuves();
     var r3 = await sb.from("produits_pro").select("*").order("ordre");
     var iv = await sb.from("infos_virement").select("*").maybeSingle();
     if (iv.data) ["titulaire", "banque", "agence", "rib", "iban", "bic"].forEach(function (k) { $("v-" + k).value = iv.data[k] || ""; });
     tableClients(); tableCommandes(); tableVirements(); tableProduits(r3.data || []); chiffres(); tableCredit(); tableEquipe();
     aFaire(r3.data || [], iv.data);
+  }
+
+  // Preuves de paiement déposées par les clients (dépôt privé « preuves », un dossier par client, <référence>_<date>).
+  async function lirePreuves() {
+    preuves = {};
+    var ids = {}; Object.keys(extra).forEach(function (k) { var u = (extra[k].clients || {}).user_id; if (u) ids[u] = 1; });
+    await Promise.all(Object.keys(ids).map(async function (u) {
+      var r = await sb.storage.from("preuves").list(u, { limit: 200, sortBy: { column: "created_at", order: "asc" } });
+      (r.data || []).forEach(function (f) { preuves[f.name.split("_")[0]] = u + "/" + f.name; });
+    }));
   }
 
   // Crédit par client : calculé par la base (fonction suivi_credit, réservée à l'équipe), retards en premier.
@@ -190,6 +201,7 @@
       var ex = extra[c.id] || {}, cl = ex.clients || {}, tel = String(cl.whatsapp || cl.telephone || "").replace(/\D/g, "");
       if (tel.length === 10) tel = "225" + tel;
       if (ex.devis_pdf_url && /^https:\/\//.test(ex.devis_pdf_url)) act += " <a class='btn l p' target='_blank' rel='noopener' href='" + esc(ex.devis_pdf_url) + "'>Devis</a>";
+      if (preuves[c.ref.replace(/[^A-Za-z0-9-]/g, "")]) act += " <button class='btn o p' data-preuve='" + esc(c.ref) + "'>Voir la preuve</button>";
       if (Number(c.montant_paye) > 0) act += " <a class='btn l p' target='_blank' href='recu.html?c=" + encodeURIComponent(c.id) + "'>Reçu</a>";
       if (tel) act += " <a class='btn v p' target='_blank' rel='noopener' href='https://wa.me/" + tel + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL au sujet de votre demande " + c.ref + ".\n\ncontact@vraichan.com") + "'>WhatsApp</a>";
       return "<tr data-id='" + c.id + "' data-ref='" + esc(c.ref) + "' data-reste='" + r + "' data-reg='" + esc(c.reglement || "wave") + "'><td><b>" + esc(c.ref) + "</b><br><span class='muted'>" + LIB[c.mode] + " · " + (LIB[c.reglement] || "") + " · " + D(c.cree_le) +
@@ -203,6 +215,14 @@
         if (b.dataset.s === "annulee" && !(await fenetre("Annuler " + b.closest("tr").dataset.ref + " ?", "La commande restera visible dans « Toutes », avec le statut Annulée.", [], "Oui, annuler"))) return;
         var r = await sb.rpc("changer_statut_commande", { p_commande: b.closest("tr").dataset.id, p_statut: b.dataset.s });
         msg("m-gestion", r.error ? r.error.message : "Commande mise à jour.", !r.error); if (!r.error) charger();
+      };
+    });
+    document.querySelectorAll("#t-commandes [data-preuve]").forEach(function (b) {
+      b.onclick = async function () {
+        var w = window.open("", "_blank");
+        var r = await sb.storage.from("preuves").createSignedUrl(preuves[b.dataset.preuve.replace(/[^A-Za-z0-9-]/g, "")], 300);
+        if (r.error) { if (w) w.close(); msg("m-gestion", "Preuve illisible : " + r.error.message); return; }
+        if (w) { w.opener = null; w.location = r.data.signedUrl; } else location.href = r.data.signedUrl;
       };
     });
     document.querySelectorAll("#t-commandes [data-pay]").forEach(function (b) {

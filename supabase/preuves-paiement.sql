@@ -1,5 +1,5 @@
--- PRÉPARÉ, PAS INSTALLÉ (25/12/2026). Dépôt privé des preuves de paiement, comptes pro validés seulement.
--- À lancer dans SQL Editor après accord du gérant, puis brancher un bouton dans compte.html et la lecture dans gestion.html.
+-- INSTALLÉ le 25/12/2026 à 23 h 35 (accord du gérant). Dépôt privé des preuves de paiement, comptes pro validés seulement.
+-- Branché dans js/compte.js (« Envoyer la preuve ») et js/gestion.js (« Voir la preuve »). Peut être relancé.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('preuves', 'preuves', false, 5242880, array['image/jpeg','image/png','image/webp','application/pdf'])
 on conflict (id) do nothing;
