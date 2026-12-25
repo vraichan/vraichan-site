@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche étudiant – Sasso Conseil</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/sasso-conseil.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;color:#10233f;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.logo{display:block;width:120px;margin:0 auto 12px;border-radius:12px}
+h1{font-size:1.5rem;margin:0 0 6px;color:#0d2a55;text-align:center}.lead{text-align:center;margin:0 0 18px}
+form{background:#fff;border-radius:14px;padding:18px;display:grid;gap:16px}
+label{font-weight:600;display:block}label small,.note{font-weight:400;color:#4b5a70;font-size:.88rem;display:block}
+input[type=text],input[type=tel],input[type=email]{width:100%;margin-top:6px;padding:13px;border:1px solid #8794a8;border-radius:10px;font:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid #f7b500;outline-offset:2px}
+.coche{display:flex;gap:12px;font-weight:400;align-items:flex-start}.coche input{width:24px;height:24px;flex:none;margin:2px 0 0}
+.stop{background:#fff6dc;border-left:5px solid #f7b500;padding:12px;border-radius:8px}
+button{background:#0d2a55;color:#fff;border:0;border-radius:10px;padding:16px;font:600 1.05rem system-ui;cursor:pointer}
+#err{color:#a61b1b;font-weight:600;margin:0}#err:empty{display:none}
+</style>
+</head>
+<body><main>
+<img class="logo" src="img/sasso-conseil.png" alt="Sasso Conseil">
+<h1>Votre compte est validé ?</h1>
+<p class="lead">Remplissez cette fiche une seule fois. Nous la gardons avec votre dossier.</p>
+<form id="f" novalidate>
+  <label>Nom et prénoms<small>Comme sur votre pièce d'identité</small><input type="text" id="nom" autocomplete="name" required></label>
+  <label>Téléphone WhatsApp<input type="tel" id="tel" autocomplete="tel" placeholder="07 00 00 00 00" required></label>
+  <label>Adresse mail du compte<small>Celle du compte Études en France : Gmail, Outlook, Yahoo, Zoho…</small><input type="email" id="mail" autocomplete="email" required></label>
+  <label>Écrivez l'adresse mail une deuxième fois<input type="email" id="mail2" autocomplete="off" required></label>
+  <label>Numéro de dossier Études en France<small>Si vous l'avez déjà. Il commence par CI.</small><input type="text" id="num" autocomplete="off"></label>
+  <label class="coche"><input type="checkbox" id="ok" required><span>J'ai cliqué sur le lien reçu par mail, j'ai choisi mon mot de passe et j'arrive à me connecter.</span></label>
+  <div class="stop"><b>N'écrivez jamais votre mot de passe ici.</b> Notez-le chez vous. Si vous l'oubliez, cliquez sur « Mot de passe oublié » sur le site Études en France : vous en choisirez un nouveau.</div>
+  <p id="err" role="alert"></p>
+  <button type="submit">Envoyer ma fiche sur WhatsApp</button>
+  <span class="note">WhatsApp s'ouvre avec votre fiche déjà écrite : appuyez sur Envoyer. Vos informations servent seulement à suivre votre dossier.</span>
+</form>
+<p class="note" style="text-align:center;margin-top:18px">Sasso Conseil, une marque de VRAICHAN SARL. Agence privée indépendante de Campus France. Nous ne délivrons pas de visa.<br>WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</p>
+</main>
+<script>
+document.getElementById("f").addEventListener("submit",function(e){
+  e.preventDefault();var v=function(i){return document.getElementById(i).value.trim()},er=document.getElementById("err"),m="",c="";
+  if(v("nom").length<4){m="Écrivez votre nom et vos prénoms.";c="nom"}
+  else if(v("tel").replace(/\D/g,"").length<8){m="Vérifiez votre numéro de téléphone.";c="tel"}
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("mail"))){m="Vérifiez votre adresse mail.";c="mail"}
+  else if(v("mail").toLowerCase()!==v("mail2").toLowerCase()){m="Les deux adresses mail ne sont pas les mêmes.";c="mail2"}
+  else if(!document.getElementById("ok").checked){m="Validez d'abord votre compte, puis cochez la case.";c="ok"}
+  er.textContent=m;if(m){document.getElementById(c).focus();return}
+  location.href="https://wa.me/2250758866886?text="+encodeURIComponent("FICHE ÉTUDIANT – SASSO CONSEIL\nNom : "+v("nom")+"\nTéléphone : "+v("tel")+"\nMail du compte : "+v("mail")+"\nNuméro de dossier : "+(v("num")||"pas encore")+"\nCompte Études en France validé : oui");
+});
+</script>
+</body></html>
