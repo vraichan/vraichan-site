@@ -137,7 +137,7 @@ footer a{color:#fff}
 .topbar .moncompte{flex:none;display:flex;align-items:center;padding:9px 16px;background:#fff;color:var(--gd);font-weight:750}
 .hero .wrap{grid-template-columns:1.1fr 1fr;grid-template-areas:"txt vit" "usi prix";gap:32px 48px;align-items:center}
 .vitrine{grid-area:vit;position:relative;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 6px 24px rgba(36,71,27,.14)}.txt{grid-area:txt}.prixjour{grid-area:prix}.usine{grid-area:usi;margin:0;align-self:stretch;display:flex;flex-direction:column}
-.vitrine ul{list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.vitrine ul::-webkit-scrollbar{display:none}
+.vitrine ul{list-style:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.vitrine ul::-webkit-scrollbar{display:none}
 .vitrine li{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:1fr auto;gap:12px 14px;align-items:center;padding-bottom:16px}
 .vitrine img{grid-column:1/-1;width:100%;height:290px;object-fit:cover;display:block}.vitrine img.sac{object-fit:contain;padding:18px 14px 6px}
 .vitrine li div{padding-left:18px;min-width:0}.vitrine li div b{display:block;font-size:18px;line-height:1.25}.vitrine li div span{color:var(--m);font-size:15px;line-height:1.3;display:block}.vitrine strong{color:var(--gd);font-size:22px;font-weight:780;letter-spacing:-.01em;white-space:nowrap}
@@ -415,13 +415,13 @@ footer a{color:#fff}
   horloge();setInterval(horloge,10000);
   var u=d.getElementById('vit'),b=d.getElementById('vit-p'),marche=!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches),vu=true,pts=u.parentNode.querySelectorAll('.points i');
   function etat(m){marche=m;b.textContent=m?'❚❚':'▶';b.setAttribute('aria-label',m?'Arrêter le défilement':'Relancer le défilement')}
-  function point(){var k=Math.round(u.scrollLeft/u.clientWidth);[].forEach.call(pts,function(x,i){x.className=i===k?'ici':''})}
+  function point(){var k=Math.round(u.scrollLeft/(u.clientWidth+10));[].forEach.call(pts,function(x,i){x.className=i===k?'ici':''})}
   u.addEventListener('scroll',point,{passive:true});point();var survol=false;
   if(window.IntersectionObserver)new IntersectionObserver(function(e){vu=e[0].isIntersecting}).observe(u);
   ['pointerdown','touchstart','wheel','focusin'].forEach(function(n){u.addEventListener(n,function(){if(marche)etat(false)},{passive:true})});
   u.addEventListener('mouseenter',function(){survol=true});u.addEventListener('mouseleave',function(){survol=false});
   setInterval(function(){if(!marche||!vu||d.hidden||survol)return;
-    var l=u.clientWidth,k=Math.round(u.scrollLeft/l)+1,fin=k>=u.children.length;u.scrollTo({left:fin?0:k*l,behavior:fin?'auto':'smooth'})},4500);
+    var l=u.clientWidth+10,k=Math.round(u.scrollLeft/l)+1,fin=k>=u.children.length;u.scrollTo({left:fin?0:k*l,behavior:fin?'auto':'smooth'})},4500);
   b.addEventListener('click',function(){etat(!marche);d.body.classList.toggle('fixe',!marche)});
   var q=d.getElementById('q'),r=d.getElementById('q-r'),net=function(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/parpaings?|briques?/g,'agglo').replace(/barres?|acier/g,'fer')},P=[];
   [].forEach.call(d.querySelectorAll('#btp .card'),function(c,i){if(!c.id)c.id='produit-'+i;var h=c.querySelector('h3').textContent,l=c.querySelectorAll('ul.ic li');
