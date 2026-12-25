@@ -159,8 +159,10 @@ footer a{color:#fff}
 /* bande : sacs, villes, heures en rouge */
 .tels span{white-space:normal!important}.tels a{white-space:nowrap}.sb{height:32px;width:auto;margin:-8px 8px -9px 0;vertical-align:middle}.sb.ph{width:32px;object-fit:cover;border-radius:5px}.ville{margin-right:16px}.ville:last-child{margin-right:0}.ville svg{width:20px;height:20px;fill:#ffe0b8;vertical-align:-4px;margin-right:5px}.hh{background:#fff;color:#c8102e;border-radius:4px;padding:1px 6px;font-weight:800;margin-left:3px}
 .portes .p3{grid-column:1/-1}
-.marques{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;list-style:none;margin:0;padding:0}.marques li{background:#fff;border:1px solid var(--l);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}.marques img{height:110px;width:100%;object-fit:contain}.marques .ph{object-fit:cover;border-radius:6px}.marques p{margin:0;font-size:15px;flex:1}.marques a{font-weight:700;padding:8px 0}
-@media(max-width:1000px){.marques{grid-template-columns:1fr 1fr}}@media(max-width:420px){.marques li{padding:12px}}
+.marques{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;margin:0;padding:0}.marques li{background:#fff;border:1px solid var(--l);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}.marques img{height:110px;width:100%;object-fit:contain}.marques .ph{object-fit:cover;border-radius:6px}.marques p{margin:0;font-size:15px;flex:1}.marques a{font-weight:700;padding:8px 0}
+.pot{height:110px;display:grid;place-items:center;font-size:64px;background:var(--gl);border-radius:6px}.sous{font-size:22px;color:var(--gd);margin:30px 0 14px}.marques.peint{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){.marques.peint{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.marques:not(.peint){grid-template-columns:1fr 1fr}}@media(max-width:420px){.marques li{padding:12px}}
 .villa img{width:100%;height:auto;border-radius:10px;border:1px solid var(--l)}
 .vite.gestes{display:grid;grid-template-columns:repeat(5,1fr)}.vite.gestes button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;font-size:15px}.vite.gestes svg{width:38px;height:38px;fill:var(--o)}@media(max-width:600px){.vite.gestes{grid-template-columns:repeat(3,1fr)}}
 .multi{overflow:hidden}.defil{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y}.defil::-webkit-scrollbar{display:none}.defil figure{flex:0 0 100%;height:100%;margin:0;position:relative;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}.nb{position:absolute;right:10px;top:10px;background:rgba(16,32,12,.8);color:#fff;font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px}.fl{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:var(--gd);font:700 26px/1 inherit;font-size:26px;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.25);padding:0 0 4px}.fl.g{left:8px}.fl.d{right:8px}.fl[disabled]{opacity:.35}
@@ -192,6 +194,7 @@ footer a{color:#fff}
     <a href="#calcul">Chantiers</a>
     <a href="#estimer">Estimer</a>
     <a href="#btp">Matériaux BTP</a>
+    <a href="https://vraichan.github.io/vraichan-app/#voyage"><span class="e" aria-hidden="true">✈️</span>Voyage</a>
     <a href="#magasin">Nos adresses</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -204,9 +207,9 @@ footer a{color:#fff}
   <h1>Le ciment par camion, pour grossistes et chantiers.</h1>
   <p>VRAICHAN SARL, à Abidjan&nbsp;: ciment Dangote dès 25&nbsp;t, prix affichés, facture normalisée. Aussi fer à béton, granulats, agglos et peinture.</p>
   <div class="portes">
-    <a href="#grossistes"><b>Grossiste, quincaillerie</b><span>Prix par camion et conditions revendeur</span></a>
-    <a href="#calcul"><b>Chantier, entreprise</b><span>Calculer mon ciment, livraison en option</span></a>
-    <a class="p3" href="villa.html"><b>Je veux construire ma maison</b><span>Plan, vue 3D, matériaux et budget approximatif</span></a>
+    <a href="#grossistes"><b><span class="e" aria-hidden="true">🚚</span>Grossiste, quincaillerie</b><span>Prix par camion et conditions revendeur</span></a>
+    <a href="#calcul"><b><span class="e" aria-hidden="true">🏗️</span>Chantier, entreprise</b><span>Calculer mon ciment, livraison en option</span></a>
+    <a class="p3" href="villa.html"><b><span class="e" aria-hidden="true">🏠</span>Je veux construire ma maison</b><span>Plan, vue 3D, matériaux et budget approximatif</span></a>
   </div>
   <p class="tels"><span>WhatsApp <a href="https://wa.me/2250564160429">05 64 16 04 29</a> / <a href="https://wa.me/2250758866886">07 58 86 68 86</a></span> <span>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></span></p>
   </div>
@@ -238,7 +241,8 @@ footer a{color:#fff}
 <section id="marques" class="alt"><div class="wrap">
   <h2>Les autres usines et marques</h2>
   <p class="lead" style="margin-bottom:18px">En plus de Dangote, demandez-nous ces marques. Une autre cimenterie, comme CIMAF ou CIM Ivoire ? <a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20cherche%20un%20ciment%20d%E2%80%99une%20autre%20marque.%20-%20Marque%20%3A%20-%20Quantit%C3%A9%20%3A%20-%20Ville%20%3A%20">Écrivez-nous</a>, nous cherchons le prix pour vous.</p>
-  <ul class="marques"><li><img src="img/belier-extra-x3.png" alt="LafargeHolcim" loading="lazy"><h3>LafargeHolcim</h3><p>Ciment Bélier : Fangah 32.5, Extra 42.5, SuperBric 52.5. À charger boulevard du Port, dès 10 t.</p><a class="in" href="#btp">Voir les prix</a></li><li><img src="img/guepard-325r-x3.png" alt="Guépard" loading="lazy"><h3>Guépard</h3><p>Costo 32.5R, Enduro 42.5N, Turbo 42.5R. Disponibilité à confirmer.</p><a class="in" href="#btp">Voir les prix</a></li><li><img src="img/diamond-cpj-425n-x3.png" alt="Diamond Cement" loading="lazy"><h3>Diamond Cement</h3><p>Ciment CPJ 42.5N, prix sur devis.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis%20pour%20du%20ciment%20Diamond%20CPJ%2042.5N.">Demander le prix</a></li><li><img class="ph" src="img/fer-ivoire-barres.jpg" alt="Fer Ivoire" loading="lazy"><h3>Fer Ivoire</h3><p>Fer à béton HA 6 à HA 14, prix du jour sur devis.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20le%20prix%20du%20jour%20du%20fer%20%C3%A0%20b%C3%A9ton.">Demander le prix</a></li><li><img src="img/logis-eco.png" alt="Logis" loading="lazy"><h3>Logis</h3><p>Peintures LogiEco et LogiMat, enduit, façade et laque.</p><a class="in" href="#btp">Voir les prix</a></li></ul>
+  <ul class="marques"><li><img src="img/belier-extra-x3.png" alt="LafargeHolcim" loading="lazy"><h3>LafargeHolcim</h3><p>Ciment Bélier : Fangah 32.5, Extra 42.5, SuperBric 52.5. À charger boulevard du Port, dès 10 t.</p><a class="in" href="#btp">Voir les prix</a></li><li><img src="img/guepard-325r-x3.png" alt="Guépard" loading="lazy"><h3>Guépard</h3><p>Costo 32.5R, Enduro 42.5N, Turbo 42.5R. Disponibilité à confirmer.</p><a class="in" href="#btp">Voir les prix</a></li><li><img src="img/diamond-cpj-425n-x3.png" alt="Diamond Cement" loading="lazy"><h3>Diamond Cement</h3><p>Ciment CPJ 42.5N, prix sur devis.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20devis%20pour%20du%20ciment%20Diamond%20CPJ%2042.5N.">Demander le prix</a></li><li><img class="ph" src="img/fer-ivoire-barres.jpg" alt="Fer Ivoire" loading="lazy"><h3>Fer Ivoire</h3><p>Fer à béton HA 6 à HA 14, prix du jour sur devis.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20le%20prix%20du%20jour%20du%20fer%20%C3%A0%20b%C3%A9ton.">Demander le prix</a></li></ul>
+  <h3 class="sous"><span class="e" aria-hidden="true">🎨</span>Les usines de peinture</h3><ul class="marques peint"><li><img src="img/logis-mat.png" alt="Seau de peinture LogiMat" loading="lazy"><h3>Logis</h3><p>Fabriquée à Abidjan par MIA. Mat, laque, enduit et façade.</p><a class="in" href="#peinture">Voir les prix</a></li><li><img class="ph" src="img/peinture-couleurs.jpg" alt="Nuancier de couleurs" loading="lazy"><h3>Seigneurie</h3><p>Usine MIA, zone industrielle de Vridi. Intérieur, extérieur et façade.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20un%20prix%20pour%20de%20la%20peinture%20Seigneurie.%0A-%20Usage%20%3A%20%0A-%20Couleur%20%3A%20%0A-%20Surface%20ou%20nombre%20de%20seaux%20%3A%20">Demander le prix</a></li><li><span class="pot" aria-hidden="true">🖌️</span><h3>Drocolor et autres</h3><p>Peinture bâtiment, sol, industrie. Dites la marque : nous cherchons le prix.</p><a class="in" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20cherche%20une%20peinture.%0A-%20Marque%20%28Drocolor%2C%20autre%29%20%3A%20%0A-%20Usage%20%3A%20%0A-%20Surface%20ou%20nombre%20de%20seaux%20%3A%20">Demander le prix</a></li></ul><p class="credit">Photo d'illustration pour Seigneurie.</p>
 </div></section>
 
 <section id="grossistes"><div class="wrap">
@@ -460,7 +464,7 @@ footer a{color:#fff}
   <div class="fcols">
     <div><img src="logo.png" alt="VRAICHAN"><p>Grossiste et distributeur de matériaux de construction à Abidjan.</p></div>
     <div><h4>Contact</h4><p>WhatsApp <a href="https://wa.me/2250564160429">05 64 16 04 29</a> / <a href="https://wa.me/2250758866886">07 58 86 68 86</a></p><p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p><p><a href="mailto:contact@vraichan.com">contact@vraichan.com</a></p></div>
-    <div><h4>Liens</h4><p><a href="https://vraichan.github.io/vraichan-app/">Commander en ligne</a></p><p><a href="compte.html">Compte pro</a></p><p><a href="#magasin">Points de vente (6 h – 20 h)</a></p></div>
+    <div><h4>Liens</h4><p><a href="https://vraichan.github.io/vraichan-app/">Commander en ligne</a></p><p><a href="compte.html">Compte pro</a></p><p><a href="https://vraichan.github.io/vraichan-app/#voyage">Voyage – Sasso Conseil</a></p><p><a href="#magasin">Points de vente (6 h – 20 h)</a></p></div>
   </div>
   <div class="legal"><span>VRAICHAN SARL · SARLU au capital de 1 000 000 F CFA · RCCM CI-ABJ-03-2025-B13-10490 · NCC 2506246 S</span><a href="confidentialite.html" style="color:inherit">Confidentialité</a> <a href="gestion.html" style="color:inherit;opacity:.6">Espace équipe</a></div>
 </div></footer>
