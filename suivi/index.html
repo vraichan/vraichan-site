@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Suivre ma livraison – VRAICHAN</title>
+<meta name="theme-color" content="#24471b">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="stylesheet" href="suivi.css">
+</head>
+<body class="client">
+<header><img src="../logo.png" alt="VRAICHAN"><a id="aide" href="https://wa.me/2250758866886">Nous écrire</a></header>
+<div id="carte" class="cache" role="region" aria-label="Carte du camion"></div>
+<main class="volet">
+  <div class="etat cache" id="etat"><i id="point"></i><span id="fraicheur"></span></div>
+  <h1 id="titre" aria-live="polite">Chargement…</h1>
+  <p id="texte" class="petit"></p>
+  <button id="prevenir" class="btn cache">Me prévenir au départ du camion</button>
+  <p id="m-prevenir" class="petit cache" style="margin-top:8px" role="status"></p>
+  <dl class="infos" id="infos"></dl>
+  <div id="liste"></div>
+</main>
+<script src="config.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script src="commun.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
