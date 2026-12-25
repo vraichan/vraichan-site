@@ -22,7 +22,7 @@ fieldset{border:0;padding:0;margin:0}.seg{display:flex;gap:6px;flex-wrap:wrap}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.views .view:last-child{grid-column:1/-1}#reelle{width:100%;height:400px;object-fit:cover;display:block;border-radius:8px}
 .view{background:var(--field);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
 .view h3{margin:0;padding:10px 14px 0;font-size:17px}
 #c3{width:100%;height:400px;display:block;touch-action:pan-y;cursor:grab}#plan{width:100%;height:auto;display:block}
@@ -38,7 +38,7 @@ td input{max-width:130px}td.r,th.r{text-align:right}tfoot td{font-weight:800;fon
 .lot{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:9px 0}.lot i{display:block;height:26px;background:var(--acc);border-radius:3px}.lot small{font-size:14px;color:var(--soft)}
 #warn{background:var(--acc);color:light-dark(#fff,#182416);padding:10px 14px;border-radius:6px;font-weight:700;margin:0 0 14px}
 li{margin:6px 0}a{color:var(--acc)}
-@media(max-width:900px){.main,.cols{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}form{order:2}#c3{height:320px}}
+@media(max-width:900px){.main,.cols{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}form{order:2}#c3,#reelle{height:320px}}
 @media(max-width:600px){.key{grid-template-columns:1fr 1fr}.key div:first-child{grid-column:1/-1}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.lot{grid-template-columns:112px 1fr}}
 html,body{margin:0}.top{display:flex;gap:16px;justify-content:space-between;align-items:center;margin-bottom:18px}.top img{height:44px;background:#fff;border-radius:6px;padding:4px;display:block}.top a{color:#fff;font-weight:700}.mod{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.mod button{display:block;text-align:left;padding:0;overflow:hidden;border-radius:10px;font-weight:500}.mod button[aria-pressed=true]{background:var(--bg);color:var(--ink);outline:3px solid var(--acc);border-color:var(--acc)}.mod img,.mod i{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--field)}.mod span{display:block;padding:10px 12px 13px;font-size:14px;line-height:1.35;color:var(--soft)}.mod b{display:block;font-size:17px;color:var(--ink)}.mod em{display:block;font-style:normal;font-weight:800;font-size:16px;color:var(--acc);margin-top:5px}
 #pf input:not([type=checkbox]),#pf textarea{width:100%;min-height:46px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.ok{display:flex;gap:10px;font-weight:500;align-items:flex-start}.ok input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--deep)}.env{background:#157a3c;border-color:#157a3c;color:#fff;min-height:52px;font-size:17px}.ver{padding-left:22px;margin:0 0 14px}.ver li{margin:0 0 14px}
@@ -60,7 +60,7 @@ html,body{margin:0}.top{display:flex;gap:16px;justify-content:space-between;alig
 <div>
 <div class="views">
 <div class="view"><h3>Vue 3D</h3><canvas id="c3" aria-label="Vue 3D de la villa"></canvas><div class="tools"><button type="button" id="roof" aria-pressed="true">Toit</button><button type="button" id="gl" aria-label="Tourner à gauche">◀</button><button type="button" id="gr" aria-label="Tourner à droite">▶</button></div></div>
-<div class="view"><h3 id="pt">Plan</h3><svg id="plan" role="img" aria-label="Plan coté"></svg><div class="tools" id="lv"></div></div>
+<div class="view"><h3>En vrai, dans ce style</h3><img id="reelle" src="https://images.pexels.com/photos/28676995/pexels-photo-28676995.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=900&amp;h=700&amp;fit=crop" alt="Photo d'une maison réelle dans un style proche"><div class="tools"><button type="button" id="rl" aria-label="Autre photo">Autre photo ▶</button></div><p class="n" style="margin:8px 14px 10px">Photo d'inspiration (Pexels), pas une réalisation VRAICHAN.</p></div><div class="view"><h3 id="pt">Plan</h3><svg id="plan" role="img" aria-label="Plan coté"></svg><div class="tools" id="lv"></div></div>
 </div>
 <div class="key"><div><span>Budget approximatif, hors terrain</span><b id="b1"></b><span id="b1n"></span></div><div><span>Matériaux principaux, repère</span><b id="b2"></b><span>ciment, fer, granulats, agglos, peinture</span></div><div><span>Ciment</span><b id="b3"></b><span id="b3n"></span></div></div>
 </div></div></div></section>
@@ -130,7 +130,10 @@ let tr=20;function build(p){if(!ren)return;while(grp.children.length){const c=gr
  const tree=(x,z)=>{const t=new TH.Mesh(new TH.CylinderGeometry(.12,.18,1.8,7),mt(0x6b4a2b));t.position.set(x,.9,z);t.castShadow=true;grp.add(t);const s=new TH.Mesh(new TH.IcosahedronGeometry(1.25,1),mt(0x4d8434));s.position.set(x,2.6,z);s.castShadow=true;grp.add(s)};if(TD/2-(oz+p.D)>3){tree(-TW/2+1.8,TD/2-1.9);tree(TW/2-1.8,TD/2-1.9)}
  look()}
 function look(){if(!ren)return;const c=$('c3'),w=c.clientWidth,h=c.clientHeight;if(!w)return;ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(w,h,false);cam.aspect=w/h;const R=tr*(w/h<1?2.05:1.75);cam.position.set(Math.sin(ang)*R,R*(roof?.62:.95),Math.cos(ang)*R);cam.lookAt(0,roof?1:0,-.5);cam.updateProjectionMatrix();ren.render(sc,cam)}
-function go(){for(const k of['ter','fac','bud'])if(document.activeElement!=$(k))$(k).value=S[k];$('sur').value=S.sur;$('so').textContent=S.sur+' m²';document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S[b.parentNode.dataset.k]));
+const REEL={1:[28676995],2:[41534194,13203179]};let rk=0,rn=0;
+function reelle(){const n=S.niv>1?2:1;if(n!=rn){rn=n;rk=0}const l=REEL[n],i=l[rk%l.length];$('reelle').src='https://images.pexels.com/photos/'+i+'/pexels-photo-'+i+'.jpeg?auto=compress&cs=tinysrgb&w=900&h=700&fit=crop';$('rl').hidden=l.length<2}
+$('rl').onclick=()=>{rk++;reelle()};
+function go(){reelle();for(const k of['ter','fac','bud'])if(document.activeElement!=$(k))$(k).value=S[k];$('sur').value=S.sur;$('so').textContent=S.sur+' m²';document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S[b.parentNode.dataset.k]));
  const p=plan(),q=qty(p),TD=S.ter/S.fac,pr={...P,...S.px},w=[];if(p.D>TD-4)w.push('La maison est trop grande pour ce terrain : réduisez la surface ou passez en R+1.');else if(S.sur/S.niv/S.ter>.6)w.push('Plus de 60 % du terrain est bâti : vérifiez le certificat d\'urbanisme.');if(p.L.flat().some(r=>/Chambre/.test(r.n)&&(r.w*r.h<9||r.w<2.5)))w.push('Une chambre est trop petite ou trop étroite : augmentez la surface ou enlevez une chambre.');$('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
  lev=Math.min(lev,S.niv-1);drawPlan(p);build(p);
  const k=S.niv==2?[1.15,1.25]:[1,1],lo=S.sur*FIN[S.fin][0]*k[0],hi=S.sur*FIN[S.fin][1]*k[1],r5=n=>Math.round(n/5e5)*5e5;$('b1').textContent=`${M(r5(lo))} à ${M(r5(hi))} millions F`;$('b1n').textContent=`${F(lo/S.sur)} à ${F(hi/S.sur)} F par m²`;
