@@ -141,7 +141,7 @@
     if (!virement) { var iv = await sb.from("infos_virement").select("*").maybeSingle(); virement = iv.data || {}; aideReglement(); }
     $("infos-paiement").innerHTML = (virement.rib || virement.iban ? "<b>Virement bancaire</b> : " + texteVirement(true) + "<br>" : "") + (C.PAIEMENT_ACTIF
       ? "Payez avec le bouton « Payer avec Wave » des commandes réglées par Wave. Virement et chèque : au nom de VRAICHAN SARL, avec la référence de commande ; VRAICHAN valide l'encaissement à réception."
-      : "Pour payer : Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement au nom de VRAICHAN SARL, ou chèque à l'ordre de VRAICHAN SARL, en indiquant la référence de la commande. Envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.");
+      : "Pour payer : virement ou dépôt bancaire au nom de VRAICHAN SARL. Chèque, Wave et Orange Money (07 58 86 68 86) restent possibles, pas d'espèces. Indiquez la référence de la commande et envoyez la preuve sur <a href=\"https://wa.me/" + C.WHATSAPP + "\">WhatsApp</a>. Le paiement en ligne arrive bientôt.");
     historique();
   }
 
@@ -199,7 +199,7 @@
   function aideReglement() {
     var v = $("reglement").value, t;
     if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Payez par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), puis envoyez la capture du paiement sur WhatsApp avec la référence de la commande. Encaissement validé par VRAICHAN à réception.";
-    else if (v === "virement") t = texteVirement(false) + " Mettez la référence de la commande dans le libellé du virement. Encaissement validé par VRAICHAN à réception.";
+    else if (v === "virement") t = texteVirement(false) + " Un dépôt au guichet sur ce compte convient aussi. Mettez la référence de la commande dans le libellé. Encaissement validé par VRAICHAN à réception.";
     else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis au dépôt avant l'enlèvement ou la livraison. Encaissement validé par VRAICHAN.";
     $("aide-reglement").textContent = t;
   }
