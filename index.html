@@ -131,8 +131,8 @@ footer a{color:#fff}
 @media(max-width:600px){.calc,.camions,.revendeur{grid-template-columns:1fr}.camions td{font-size:16px}.camions .trans td,.camions .trans tbody th{font-size:15px}.portes{grid-template-columns:1fr}.revendeur{padding:18px 16px}.calc-f,.calc-r{padding:18px 16px}.etapes{grid-template-columns:1fr}.prixjour thead th:not(:first-child){white-space:normal}.hero{padding:34px 0}.fcols{grid-template-columns:1fr}.prixjour{padding:18px 16px}.prixjour td{font-size:17px}.grid{grid-template-columns:1fr}.topbar{font-size:13px}.topbar .wrap{gap:4px 14px}section{padding:44px 0}section h2{font-size:26px}.btns .btn{flex:1 1 100%;text-align:center}}
 .e{font-style:normal;margin-right:.35em}
 .topbar{display:flex;align-items:stretch;overflow:hidden}
-.bande{flex:1;min-width:0;overflow:hidden;font-weight:500}.defile{display:flex;width:max-content;animation:defile 48s linear infinite}.bande:hover .defile,.fixe .defile{animation-play-state:paused}
-.defile p{display:flex;flex:none;white-space:nowrap}.defile p>span{padding:9px 16px}.defile p>span+span{border-left:1px solid rgba(255,255,255,.25);}.defile .jour{font-weight:750;color:#ffe0b8}
+.bande{flex:1;min-width:0;overflow:hidden;font-weight:500}.defile{display:flex;width:max-content;animation:defile 70s linear infinite}.bande:hover .defile,.fixe .defile{animation-play-state:paused}
+.defile p{display:flex;flex:none;white-space:nowrap}.defile p>span{padding:9px 16px}.defile p>span+span{border-left:1px solid rgba(255,255,255,.25);}.defile .jour,.defile .fete{font-weight:750;color:#ffe0b8}.defile .jour,.defile .heures{font-variant-numeric:tabular-nums}.defile [hidden]{display:none}
 @keyframes defile{to{transform:translateX(-50%)}}
 .topbar .moncompte{flex:none;display:flex;align-items:center;padding:9px 16px;background:#fff;color:var(--gd);font-weight:750}
 .hero .wrap{grid-template-columns:1.1fr 1fr;grid-template-areas:"txt vit" "usi prix";gap:32px 48px;align-items:center}
@@ -161,7 +161,7 @@ footer a{color:#fff}
 <body>
 
 <div class="topbar">
-  <div class="bande"><div class="defile"><p><span class="jour" hidden></span><span>Ciment Dangote 32.5R <b>75 000 F la tonne</b></span><span>Dangote 42.5N <b>81 000 F la tonne</b></span><span>Bélier Extra 42.5 <b>82 000 F dès 20 t</b></span><span><span class="e" aria-hidden="true">🚚</span>Livraison en option</span><span>Gravier 5/15 <b>14 000 F la tonne</b></span><span>Sable de carrière <b>9 000 F la tonne</b></span><span><span class="e" aria-hidden="true">💬</span>WhatsApp <b>07 58 86 68 86</b></span><span><span class="e" aria-hidden="true">📞</span>Fixe <b>27 22 49 82 31</b></span></p><p aria-hidden="true"><span class="jour" hidden></span><span>Ciment Dangote 32.5R <b>75 000 F la tonne</b></span><span>Dangote 42.5N <b>81 000 F la tonne</b></span><span>Bélier Extra 42.5 <b>82 000 F dès 20 t</b></span><span><span class="e" aria-hidden="true">🚚</span>Livraison en option</span><span>Gravier 5/15 <b>14 000 F la tonne</b></span><span>Sable de carrière <b>9 000 F la tonne</b></span><span><span class="e" aria-hidden="true">💬</span>WhatsApp <b>07 58 86 68 86</b></span><span><span class="e" aria-hidden="true">📞</span>Fixe <b>27 22 49 82 31</b></span></p></div></div>
+  <div class="bande"><div class="defile"><p><span class="jour" hidden></span><span class="fete" hidden></span><span class="heures" hidden></span><span>Ciment Dangote 32.5R <b>75 000 F la tonne</b></span><span>Dangote 42.5N <b>81 000 F la tonne</b></span><span>Bélier Extra 42.5 <b>82 000 F dès 20 t</b></span><span><span class="e" aria-hidden="true">🚚</span>Livraison en option</span><span>Gravier 5/15 <b>14 000 F la tonne</b></span><span>Sable de carrière <b>9 000 F la tonne</b></span><span><span class="e" aria-hidden="true">💬</span>WhatsApp <b>07 58 86 68 86</b></span><span><span class="e" aria-hidden="true">📞</span>Fixe <b>27 22 49 82 31</b></span></p><p aria-hidden="true"><span class="jour" hidden></span><span class="fete" hidden></span><span class="heures" hidden></span><span>Ciment Dangote 32.5R <b>75 000 F la tonne</b></span><span>Dangote 42.5N <b>81 000 F la tonne</b></span><span>Bélier Extra 42.5 <b>82 000 F dès 20 t</b></span><span><span class="e" aria-hidden="true">🚚</span>Livraison en option</span><span>Gravier 5/15 <b>14 000 F la tonne</b></span><span>Sable de carrière <b>9 000 F la tonne</b></span><span><span class="e" aria-hidden="true">💬</span>WhatsApp <b>07 58 86 68 86</b></span><span><span class="e" aria-hidden="true">📞</span>Fixe <b>27 22 49 82 31</b></span></p></div></div>
   <a class="moncompte" href="compte.html"><span class="e" aria-hidden="true">👤</span>Mon compte</a>
 </div>
 
@@ -404,8 +404,15 @@ footer a{color:#fff}
 
 <script>
 (function(){
-  var d=document,j='';try{j=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Abidjan'}).format(new Date())}catch(e){}
-  if(j)[].forEach.call(d.querySelectorAll('.jour'),function(x){x.textContent='📅 '+j.charAt(0).toUpperCase()+j.slice(1);x.hidden=false});
+  var d=document;
+  function met(c,t){[].forEach.call(d.querySelectorAll(c),function(x){if(t&&x.textContent!==t)x.textContent=t;x.hidden=!t})}
+  function lit(z,o){o.timeZone=z;return new Intl.DateTimeFormat('fr-FR',o).format(new Date())}
+  function heure(z){return lit(z,{hour:'2-digit',minute:'2-digit',hour12:false})}
+  function horloge(){try{var j=lit('Africa/Abidjan',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),m=lit('Africa/Abidjan',{month:'2-digit',day:'2-digit'}).split('/'),k=m[1]+m[0];
+    met('.jour','📅 '+j.charAt(0).toUpperCase()+j.slice(1)+' · Abidjan '+heure('Africa/Abidjan'));
+    met('.heures','🕒 '+[['Paris','Europe/Paris'],['Washington','America/New_York'],['Pékin','Asia/Shanghai'],['Dubaï','Asia/Dubai']].map(function(v){return v[0]+' '+heure(v[1])}).join('  ·  '));
+    met('.fete',k>='1220'?'🎉 VRAICHAN vous souhaite de joyeuses fêtes':k<='0115'?'🎉 VRAICHAN vous souhaite une bonne année':'')}catch(e){}}
+  horloge();setInterval(horloge,10000);
   var u=d.getElementById('vit'),b=d.getElementById('vit-p'),marche=!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches),vu=true,pts=u.parentNode.querySelectorAll('.points i');
   function etat(m){marche=m;b.textContent=m?'❚❚':'▶';b.setAttribute('aria-label',m?'Arrêter le défilement':'Relancer le défilement')}
   function point(){var k=Math.round(u.scrollLeft/u.clientWidth);[].forEach.call(pts,function(x,i){x.className=i===k?'ici':''})}
