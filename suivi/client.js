@@ -116,9 +116,14 @@
 
   function accueil() {
     var ls = gardes(), z = $("liste");
+    S.montrer("v-lien", true);
     dire("Suivre ma livraison", ls.length ? "Vos livraisons sur ce téléphone :" : "Ouvrez le lien de suivi que VRAICHAN vous a envoyé sur WhatsApp.");
     ls.forEach(function (x) { if (!/^[0-9a-f]{32}$/.test(x.j)) return; var a = document.createElement("a"); a.className = "btn clair"; a.href = "#" + x.j; a.textContent = x.r; z.appendChild(a); });
   }
+  $("ouvrir").onclick = function () {
+    var m = /([0-9a-f]{32})\s*$/.exec($("lien").value);
+    if (m) location.hash = m[1]; else $("texte").textContent = "Ce lien n'est pas complet. Copiez-le en entier depuis WhatsApp.";
+  };
   window.addEventListener("hashchange", function () { location.reload(); });
   if (jeton) charger(); else accueil();
 })();
