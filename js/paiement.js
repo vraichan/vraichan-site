@@ -51,7 +51,7 @@
 
     var res = await Promise.all([
       sb.from("commandes_pro").select("*").eq("id", id).maybeSingle(),
-      sb.from("client_moi").select("*").maybeSingle(),
+      sb.from("client_moi").select("id,raison_sociale,rccm,ncc,type_client,contact_nom,telephone,whatsapp,email,commune,quartier,statut,plafond_credit,delai_jours").maybeSingle(),
       sb.from("infos_virement").select("*").maybeSingle()
     ]);
     var c = res[0].data, moi = res[1].data || {}, v = res[2].data;

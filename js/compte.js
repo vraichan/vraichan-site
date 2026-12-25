@@ -102,7 +102,8 @@
     if (!s.data.session) { voir("v-accueil"); $("lien-deco").classList.add("cache"); return; }
     $("lien-deco").classList.remove("cache");
     $("bloc-identifiants").classList.add("cache");
-    var r = await sb.from("client_moi").select("*").maybeSingle();
+    var r = await sb.from("client_moi").select("id,raison_sociale,rccm,ncc,type_client,contact_nom,telephone,whatsapp,email,commune,quartier,statut,plafond_credit,delai_jours").maybeSingle();
+    if (r.error) { voir("v-attente"); $("attente-texte").innerHTML = "<h2>Compte momentanément indisponible</h2><p>Votre compte existe toujours. Réessayez dans quelques minutes, ou commandez sur WhatsApp.</p>"; $("wa-relance").href = wa("Bonjour VRAICHAN, mon compte pro ne s'ouvre pas. Je souhaite commander."); return; }
     moi = r.data;
     if (!moi) {   // connecté mais fiche pas encore envoyée
       var garde = null; try { garde = JSON.parse(localStorage.getItem("vraichan_fiche") || "null"); } catch (x) {}
