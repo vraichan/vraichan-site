@@ -141,7 +141,7 @@
     var age = e.dernier ? (Date.now() - e.dernier) / 1000 : null;
     if (e.fini) return charger();
     $("point").className = l.en_pause || !e.actif ? "" : e.attente > 3 || (age || 0) > 180 ? "lent" : "vif";
-    $("envoi").textContent = l.en_pause ? "Position non partagée" : !e.actif ? "Partage arrêté, touchez « Reprendre »" : age == null ? "Recherche du signal GPS…" : "Position envoyée " + S.duree(age) +
+    $("envoi").textContent = l.en_pause ? "Position non partagée" : !e.actif ? "Reprise du partage…" : age == null ? "Recherche du signal GPS…" : "Position envoyée " + S.duree(age) +
       (e.attente > 3 ? ", " + e.attente + " en attente de réseau" : "");
     if (G && !e.actif && !l.en_pause && !document.hidden) G.demarrer(C.URL, C.CLE, jeton, l.reference);
   }

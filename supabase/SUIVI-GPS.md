@@ -11,14 +11,14 @@
 
 ## Fichiers
 - Ici : `suivi/` (pages), `supabase/suivi-gps.sql` (installation), `supabase/suivi-gps-retrait.sql` (retrait), `supabase/functions/suivi-depart` (notification).
-- Dépôt vraichan-app, branche `suivi-gps` : `chauffeur/` (appli Android du chauffeur) et `essais-suivi/` (essais, `integration.patch`).
+- Dépôt vraichan-app, branche `suivi-gps` : `chauffeur/` (appli Android du chauffeur) et `essais-suivi/` (essais, `integration-appli.patch`, `integration-site.patch`).
 
 ## Ouvrir, une fois l'accord du gérant donné, dans cet ordre
 1. Base : lancer `suivi-gps.sql` dans SQL Editor. Rien d'existant n'est modifié.
 2. Notifications (facultatif, gratuit) : créer une paire de clés VAPID, mettre `VAPID_PRIVEE` et `VAPID_PUBLIQUE` dans les secrets, déployer `suivi-depart` sans vérification JWT, écrire la clé publique dans `suivi/config.js`.
 3. Essai entre nous sur de vrais téléphones, avec une livraison fictive.
 4. Déclaration du fichier à l'ARTCI (loi 2013-450, art. 5), signée par le gérant, avant les vrais chauffeurs et clients.
-5. Fusionner cette branche, puis appliquer `integration.patch` (liens dans l'appli des clients et dans gestion.html).
+5. Fusionner cette branche, puis appliquer les deux `integration-….patch` (liens dans l'appli des clients et dans gestion.html).
 
 ## Limites connues
 - Navigateur du chauffeur (Android ou iPhone) : la page doit rester ouverte, écran allumé. Écran éteint : seulement avec l'appli Chauffeur, Android.
