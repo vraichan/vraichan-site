@@ -3,7 +3,7 @@
 -- S'ajoute à la base existante : 3 tables et des fonctions nouvelles, toutes nommées suivi_…
 -- Ne modifie aucune table, aucun prix, aucune commande. Peut être relancé.
 -- Pour tout retirer : supabase/suivi-gps-retrait.sql
--- PAS ENCORE INSTALLÉ dans la base en service : attend l'accord du gérant.
+-- Installé dans la base en service le 25/12/2026 à 12 h 50, avec l'accord du gérant, pour un essai entre nous.
 --
 -- Qui voit quoi :
 --  - le client : sa livraison seulement, avec le lien secret qu'il a reçu ;

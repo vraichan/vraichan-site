@@ -1,6 +1,6 @@
 # Suivi GPS des livraisons (version d'essai du 25/12/2026)
 
-État : écrit et essayé avec des données fictives. **Rien n'est installé dans la base en service, rien n'est relié au site ni à l'appli des clients.**
+État : base installée et pages en ligne le 25/12/2026 pour un essai entre nous. **Rien n'est relié au site ni à l'appli des clients ; l'ouverture attend l'ARTCI et l'accord du gérant.**
 
 ## Le parcours
 1. VRAICHAN prépare la livraison sur `suivi/equipe.html` (même connexion que gestion.html) et envoie son lien au chauffeur sur WhatsApp.
@@ -17,8 +17,8 @@
 1. Base : lancer `suivi-gps.sql` dans SQL Editor. Rien d'existant n'est modifié.
 2. Notifications (facultatif, gratuit) : créer une paire de clés VAPID, mettre `VAPID_PRIVEE` et `VAPID_PUBLIQUE` dans les secrets, déployer `suivi-depart` sans vérification JWT, écrire la clé publique dans `suivi/config.js`.
 3. Essai entre nous sur de vrais téléphones, avec une livraison fictive.
-4. Déclaration du fichier à l'ARTCI (loi 2013-450, art. 5), signée par le gérant, avant les vrais chauffeurs et clients.
-5. Fusionner cette branche, puis appliquer les deux `integration-….patch` (liens dans l'appli des clients et dans gestion.html).
+4. Dossier ARTCI (loi 2013-450, art. 5 et 7 : sans doute une autorisation, base hébergée en Irlande), signé par le gérant, avant les vrais chauffeurs et clients.
+5. Appliquer les deux `integration-….patch` (liens dans l'appli des clients et dans gestion.html).
 
 ## Limites connues
 - Navigateur du chauffeur (Android ou iPhone) : la page doit rester ouverte, écran allumé. Écran éteint : seulement avec l'appli Chauffeur, Android.
