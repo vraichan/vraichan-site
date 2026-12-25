@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paiement et preuve de virement – VRAICHAN</title>
+<meta name="description" content="Payez votre commande VRAICHAN par Wave, Orange Money, virement ou chèque, et envoyez votre preuve de paiement par WhatsApp ou par mail.">
+<link rel="canonical" href="https://vraichan.com/payer.html"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="js/espace.css?v=20261222">
+<style>.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:4px 0}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}body{font-size:17px}main .wrap{max-width:760px}.carte h2{margin-top:0}.carte p{margin:10px 0}.pvf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}label{font-size:16px}input,select{min-height:48px}footer{padding:20px 0}@media(max-width:600px){.pvb .btn{width:100%}}</style></head><body>
+<header><div class="wrap"><a href="./"><img src="logo.png" alt="VRAICHAN, retour au site"></a>
+<nav><a href="./">Accueil</a><a href="https://vraichan.github.io/vraichan-app/">Commander</a><a href="compte.html">Compte pro</a></nav></div></header>
+<main><div class="wrap">
+<h1>Payer et envoyer votre preuve</h1>
+<p class="intro lead">Payez, puis envoyez la capture ou l'avis de virement. Nous vérifions et nous vous répondons.</p>
+<div class="carte"><h2>1. Vous payez</h2>
+  <p><b>Wave</b> : touchez le bouton. Écrivez d'abord le montant plus bas si vous voulez qu'il soit déjà rempli.</p>
+  <a class="btn l wv" id="pv-wave" href="https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/" target="_blank" rel="noopener">Payer avec Wave</a>
+  <p><b>Orange Money</b> : au <b>07 58 86 68 86</b>. Vérifiez le nom VRAICHAN avant de valider.</p>
+  <p><b>Virement ou dépôt à la banque</b> : le RIB s'affiche à la fin de votre commande. Vous ne l'avez pas ?</p>
+  <div class="pvb"><a class="btn l" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0A-%20Nom%20%3A%20%0A-%20Commande%20ou%20devis%20n%C2%B0%20%3A%20">Demander le RIB sur WhatsApp</a><a class="btn l" href="mailto:contact@vraichan.com?subject=Demande%20de%20RIB&body=Bonjour%20VRAICHAN%2C%0A%0AJe%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0ANom%20%3A%20%0ACommande%20ou%20devis%20n%C2%B0%20%3A%20%0A">Demander le RIB par mail</a></div>
+  <p><b>Chèque</b> : à l'ordre de VRAICHAN SARL, avec le numéro de commande au dos.</p>
+  <p>Nous ne prenons <b>pas d'espèces</b>. Mettez toujours votre numéro de commande dans le motif.</p>
+  <p class="pva"><b>Attention aux fraudes.</b> Notre RIB ne change jamais par simple message. Si on vous annonce un nouveau compte, ne payez pas : appelez d'abord le <a style="white-space:nowrap" href="tel:+2252722498231">27 22 49 82 31</a>.</p>
+</div>
+<div class="carte" id="preuve"><h2>2. Vous envoyez la preuve</h2>
+  <div class="pvf">
+  <div><label for="pv-nom">Votre nom ou votre entreprise</label><input id="pv-nom" autocomplete="name" maxlength="80"></div>
+  <div><label for="pv-ref">Numéro de commande ou de devis</label><input id="pv-ref" autocomplete="off" maxlength="40"></div>
+  <div><label for="pv-montant">Montant payé (F CFA)</label><input id="pv-montant" inputmode="numeric" autocomplete="off" maxlength="14"></div>
+  <div><label for="pv-moyen">Moyen de paiement</label><select id="pv-moyen"><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Dépôt à la banque</option><option>Chèque</option></select></div>
+  <div><label for="pv-date">Date du paiement</label><input id="pv-date" type="date"></div>
+  <div id="pv-fichier"><div><label for="pv-photo">Photo, capture ou PDF de la preuve</label><input id="pv-photo" type="file" accept="image/*,application/pdf"></div></div>
+  </div>
+  <p id="pv-joindre" class="pva">Après avoir touché le bouton, <b>joignez la capture ou le PDF</b> dans WhatsApp ou dans le mail avant de fermer.</p>
+  <p id="pv-erreur" role="alert"></p>
+  <div class="pvb"><button type="button" class="btn o" id="pv-partager">Envoyer avec la preuve jointe</button>
+  <button type="button" class="btn wa" id="pv-wa">Envoyer sur WhatsApp</button>
+  <button type="button" class="btn l" id="pv-mail">Envoyer par mail</button></div>
+  <p class="muted" id="pv-aide">« Envoyer avec la preuve jointe » : choisissez WhatsApp ou votre mail, puis VRAICHAN (07 58 86 68 86 ou contact@vraichan.com).</p>
+</div>
+<div class="carte"><h2>3. Nous validons</h2>
+  <p>Votre commande est validée quand <b>l'argent est arrivé sur notre compte</b>, pas à la réception de la preuve. Un virement entre deux banques peut prendre 24 à 72 h ouvrées. L'enlèvement ou la livraison vient ensuite.</p>
+</div>
+</div></main>
+<footer><div class="wrap muted">VRAICHAN · WhatsApp <a href="https://wa.me/2250564160429">05 64 16 04 29</a> / <a href="https://wa.me/2250758866886">07 58 86 68 86</a> · Fixe <a href="tel:+2252722498231">27 22 49 82 31</a> · <a href="mailto:contact@vraichan.com">contact@vraichan.com</a> · <a href="confidentialite.html">Confidentialité</a></div></footer>
+<script>(function () {
+  var $ = function (i) { return document.getElementById(i); }, WAVE = "https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/";
+  var peut = false;
+  try { peut = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
+  if (!peut) { $("pv-fichier").classList.add("cache"); $("pv-partager").classList.add("cache"); $("pv-aide").classList.add("cache"); }
+  $("pv-joindre").classList.toggle("cache", peut);
+  function montant() { return parseInt($("pv-montant").value.replace(/\D/g, ""), 10) || 0; }
+  function fcfa(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " F CFA"; }
+  $("pv-montant").addEventListener("input", function () {
+    var n = montant(); this.value = n ? fcfa(n).replace(" F CFA", "") : "";
+    $("pv-wave").href = WAVE + (n ? "?amount=" + n : ""); $("pv-wave").textContent = n ? "Payer " + fcfa(n) + " avec Wave" : "Payer avec Wave";
+  });
+  var j = new Date(); $("pv-date").value = j.getFullYear() + "-" + ("0" + (j.getMonth() + 1)).slice(-2) + "-" + ("0" + j.getDate()).slice(-2);
+  try { var u = new URLSearchParams(location.search); if (u.get("ref")) { $("pv-ref").value = u.get("ref").slice(0, 40); } } catch (e) {}
+  function message() {
+    var err = $("pv-erreur"), trou = !$("pv-nom").value.trim() ? ["pv-nom", "Écrivez votre nom."] : !$("pv-ref").value.trim() ? ["pv-ref", "Écrivez le numéro de votre commande ou de votre devis."] : !montant() ? ["pv-montant", "Écrivez le montant payé."] : !$("pv-date").value ? ["pv-date", "Indiquez la date du paiement."] : null;
+    err.textContent = trou ? trou[1] : "";
+    if (trou) { $(trou[0]).focus(); return ""; }
+    return "Bonjour VRAICHAN, voici la preuve de mon paiement.\n- Nom : " + $("pv-nom").value.trim() + "\n- Commande ou devis : " + $("pv-ref").value.trim() + "\n- Montant : " + fcfa(montant()) + "\n- Moyen : " + $("pv-moyen").value + "\n- Date : " + $("pv-date").value.split("-").reverse().join("/");
+  }
+  $("pv-partager").onclick = function () {
+    var m = message(), fi = $("pv-photo").files[0]; if (!m) { return; }
+    if (!fi) { $("pv-erreur").textContent = "Choisissez la photo ou le PDF de la preuve."; return; }
+    if (!navigator.canShare({ files: [fi] })) { $("pv-erreur").textContent = "Ce fichier ne peut pas être envoyé ainsi. Utilisez WhatsApp ou le mail, puis joignez-le."; return; }
+    navigator.share({ files: [fi], title: "Preuve de paiement " + $("pv-ref").value.trim(), text: m }).catch(function (e) { if (e && e.name !== "AbortError") { $("pv-erreur").textContent = "L'envoi n'a pas marché. Utilisez WhatsApp ou le mail, puis joignez la preuve."; } });
+  };
+  $("pv-wa").onclick = function () { var m = message(); if (m) { location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(m + "\n\nJe joins la capture ou le PDF juste après ce message."); } };
+  $("pv-mail").onclick = function () { var m = message(); if (m) { location.href = "mailto:contact@vraichan.com?subject=" + encodeURIComponent("Preuve de paiement – " + $("pv-ref").value.trim()) + "&body=" + encodeURIComponent(m + "\n\n(Joignez ici la capture ou le PDF avant d'envoyer.)"); } };
+})();</script></body></html>
