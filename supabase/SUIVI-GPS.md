@@ -20,6 +20,11 @@
 4. Dossier ARTCI (loi 2013-450, art. 5 et 7 : sans doute une autorisation, base hébergée en Irlande), signé par le gérant, avant les vrais chauffeurs et clients.
 5. Appliquer les deux `integration-….patch` (liens dans l'appli des clients et dans gestion.html).
 
+## ARTCI, point du 25/12/2026
+- Demande signée envoyée par mail à info-apdp@artci.ci depuis contact@vraichan.com.
+- Compte CERTINUM créé (certinumapdp.ci, contact@vraichan.com). Demande « transfert hors CEDEAO » remplie, gardée en brouillon.
+- Elle n'est transmise qu'après paiement : 200 000 F, une seule tranche. Rien payé. Décision du gérant.
+
 ## Limites connues
 - Navigateur du chauffeur (Android ou iPhone) : la page doit rester ouverte, écran allumé. Écran éteint : seulement avec l'appli Chauffeur, Android.
 - iPhone du client : la carte marche, mais pas la notification automatique ; le message WhatsApp la remplace.
