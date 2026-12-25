@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ma livraison – chauffeur VRAICHAN</title>
+<meta name="theme-color" content="#24471b">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="suivi.css">
+</head>
+<body>
+<header><img src="../logo.png" alt="VRAICHAN"><a id="appel" href="tel:+2252722498231">Appeler VRAICHAN</a></header>
+<main class="page">
+  <div class="etat cache" id="etat"><i id="point"></i><span id="envoi"></span></div>
+  <h1 id="titre" aria-live="polite">Chargement…</h1>
+  <p id="texte" class="petit"></p>
+  <div id="v-lien" class="cache">
+    <label for="lien">Coller le lien reçu de VRAICHAN</label>
+    <input id="lien" class="champ" autocomplete="off">
+    <button class="btn" id="ouvrir">Ouvrir la livraison</button>
+  </div>
+  <section class="carte cache" id="v-infos">
+    <dl class="infos" id="infos"></dl>
+    <a id="route" class="btn clair cache" target="_blank" rel="noopener">Voir la route</a>
+  </section>
+  <section id="v-depart" class="cache">
+    <label class="accord"><input type="checkbox" id="accord"><span>J'accepte de partager ma position avec le client et VRAICHAN pendant cette livraison seulement. Je peux faire une pause quand je veux. Le partage s'arrête à l'arrivée et ma position est effacée.</span></label>
+    <button class="btn orange" id="partir" disabled>Je démarre la livraison</button>
+    <a id="dans-appli" class="btn clair cache">Ouvrir dans l'appli Chauffeur</a>
+  </section>
+  <section id="v-route" class="cache">
+    <a class="btn wa" id="prevenir" target="_blank" rel="noopener">Prévenir le client sur WhatsApp</a>
+    <button class="btn clair" id="pause">Faire une pause</button>
+    <button class="btn" id="livrer">Livraison terminée</button>
+    <div class="alerte" id="conseil"></div>
+    <button class="btn clair cache" id="batterie">Laisser l'appli marcher écran éteint</button>
+  </section>
+  <div class="alerte r cache" id="erreur" role="alert"></div>
+</main>
+<script src="config.js"></script>
+<script src="commun.js"></script>
+<script src="chauffeur.js"></script>
+</body>
+</html>
