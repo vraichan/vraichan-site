@@ -155,6 +155,7 @@ footer a{color:#fff}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"vit" "txt" "prix" "usi";gap:24px}}
 @media(prefers-reduced-motion:reduce){.bande{overflow-x:auto}.defile{animation:none}.defile p+p,#vit-p{display:none}}
 @media(max-width:600px){.hero{padding:12px 0 32px}.cherche{padding-top:10px}.vitrine img{height:196px}.vitrine li{padding-bottom:14px;gap:10px}.vitrine li div{padding-left:14px}.vitrine .btn{margin-right:14px;padding:12px 13px}.usine img{height:auto;flex:none}.hero p{font-size:17px;margin:12px 0 18px}.hero .tels{margin:16px 0 0}.topbar .moncompte{padding:9px 12px}.barre a{padding:16px 2px;font-size:15.5px}.barre .b-cmd{flex:1.35;font-size:17px}}
+.calc-f textarea{min-height:120px}#estimer .calc-f{background:#fff}#e-mic{background:#fff;cursor:pointer;font-family:inherit}#estimer .cond{margin-top:18px}.vite.ex{flex-wrap:wrap}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quel est le prix de la tonne de ciment Dangote à Abidjan ?", "acceptedAnswer": {"@type": "Answer", "text": "Chez VRAICHAN : 75 000 F la tonne en 32.5R (3 750 F le sac de 50 kg) et 81 000 F en 42.5N (4 050 F le sac), TTC, à partir de 25 t, à charger à Attinguié. Prix à confirmer à la commande."}}, {"@type": "Question", "name": "Combien de sacs font une tonne de ciment ?", "acceptedAnswer": {"@type": "Answer", "text": "20 sacs de 50 kg. Un camion de 25 t porte donc 500 sacs, et un camion de 40 t en porte 800."}}, {"@type": "Question", "name": "Je n'ai pas de camion, pouvez-vous livrer ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, le ciment Dangote peut être livré en option à Abidjan, Abengourou, Yamoussoukro, Bouaké et Korhogo. La livraison s'ajoute sur sa propre ligne, selon la ville. Pour une autre ville, écrivez-nous sur WhatsApp."}}, {"@type": "Question", "name": "Quel ciment choisir, 32.5 ou 42.5 ?", "acceptedAnswer": {"@type": "Answer", "text": "Le 32.5 sert à la maçonnerie et aux enduits. Le 42.5 sert au béton, aux dalles et aux poteaux. En cas de doute, suivez les plans et l'avis de votre ingénieur."}}, {"@type": "Question", "name": "Comment payer ?", "acceptedAnswer": {"@type": "Answer", "text": "Avant l'enlèvement ou la livraison, par Wave, Orange Money, virement ou chèque. Vous recevez une facture normalisée FNE pour chaque commande."}}, {"@type": "Question", "name": "Je suis quincaillier ou grossiste, avez-vous des conditions revendeur ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Envoyez-nous sur WhatsApp votre ville et votre volume par mois, nous vous répondons avec vos conditions."}}]}</script>
 </head>
@@ -171,6 +172,7 @@ footer a{color:#fff}
     <a class="nav-cmd" href="https://vraichan.github.io/vraichan-app/"><span class="e" aria-hidden="true">🛒</span>Commander</a>
     <a href="#grossistes">Grossistes</a>
     <a href="#calcul">Chantiers</a>
+    <a href="#estimer">Estimer</a>
     <a href="#btp">Matériaux BTP</a>
     <a href="#magasin">Nos adresses</a>
     <a href="#contact">Contact</a>
@@ -249,7 +251,24 @@ footer a{color:#fff}
   </ol>
 </div></section>
 
-<section id="btp" class="alt"><div class="wrap">
+<section id="estimer" class="alt"><div class="wrap">
+  <h2>Décrivez votre chantier, recevez la liste des matériaux</h2>
+  <p class="lead">Écrivez ou dictez votre projet en français simple. L'assistant prépare une estimation du ciment, du sable, du gravier et des agglos, puis vous l'envoyez sur WhatsApp.</p>
+  <div class="calc">
+    <div class="calc-f">
+      <div><label for="e-txt">Votre projet</label><textarea id="e-txt" rows="4" placeholder="Ex. : une dalle de 100 m² de 12 cm, un mur de 60 m² en agglos de 15 et l'enduit"></textarea></div>
+      <button type="button" class="btn out" id="e-mic" hidden><span class="e" aria-hidden="true">🎤</span><span id="e-mic-t">Dicter mon projet</span></button>
+      <div class="vite ex" id="e-ex"><button type="button" data-x="une dalle de 100 m² de 12 cm">Dalle</button><button type="button" data-x="un mur de 60 m² en agglos de 15">Mur</button><button type="button" data-x="un enduit de 120 m²">Enduit</button><button type="button" data-x="une chape de 80 m² de 5 cm">Chape</button></div>
+    </div>
+    <div class="calc-r">
+      <div aria-live="polite"><p id="e-lib"></p><dl id="e-lignes"></dl><p id="e-note"></p></div>
+      <a class="btn wa" id="e-wa" href="https://wa.me/2250758866886" target="_blank" rel="noopener"><span class="e" aria-hidden="true">💬</span>Envoyer sur WhatsApp</a>
+    </div>
+  </div>
+  <p class="cond">Estimation indicative, pertes de 5 % comprises. Dosages courants : béton 350 kg de ciment par m³, mortier et enduit 350 kg, chape 300 kg. Faites confirmer les quantités par votre technicien. Le fer se calcule sur le plan de ferraillage.</p>
+</div></section>
+
+<section id="btp"><div class="wrap">
   <h2>Matériaux BTP</h2>
   <p class="lead">Nous approvisionnons les chantiers, les entreprises de BTP, les quincailleries et les particuliers en matériaux de fabrication locale.</p>
   <div class="rayons"><a href="#ciment">Ciment</a><a href="#fer">Fer à béton</a><a href="#peinture">Peinture</a><a href="#granulats">Sable et gravier</a><a href="#agglos">Agglos</a><a href="#conteneurs">Conteneurs</a></div>
@@ -496,6 +515,53 @@ function maj(){
 }
 $('c-vite').addEventListener('click',function(e){var q=e.target.getAttribute('data-t');if(q){$('c-t').value=q;maj()}});
 ['c-ciment','c-t','c-ville','c-d'].forEach(function(i){$(i).addEventListener('input',maj);$(i).addEventListener('change',maj)});
+maj();
+})();
+</script>
+<script>
+/* Assistant chantier : lit une phrase et estime les matériaux. Calcul dans le navigateur, sans service payant. */
+(function(){
+var $=function(i){return document.getElementById(i)},txt=$('e-txt'),N=function(n,d){return n.toLocaleString('fr-FR',{maximumFractionDigits:d||0})};
+function lire(t){
+ t=t.toLowerCase().replace(/m[eè]tres?\s*carr[ée]s?|m\s*²|m2\b/g,'m²').replace(/m[eè]tres?\s*cubes?|m\s*³|m3\b/g,'m³').replace(/centim[eè]tres?/g,'cm').replace(/m[eè]tres?/g,'m').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s(?=\d{3}(?!\d))/g,'$1').replace(/(m²|m³|\d)(?=[a-z])/g,'$1 ').replace(/\s+(par|sur|fois|x|\*|×)\s+(?=\d)/g,' x ').replace(/(\d)\s*[x×*]\s*(?=\d)/g,'$1 x ');
+ t=t.replace(/murs?\s+de\s+(?=cl[oô]ture)/g,'').replace(/(dalle|poteau|poutre|fondation|semelle|chape|mur)(s|x)?\s+(?:en|de)\s+b[ée]ton(?:\s+arm[ée])?/g,'$1').replace(/b[ée]ton\s+(?:de|du|des|pour)\s+(?:la\s+|le\s+|les\s+|une?\s+)?(?=dalle|poteau|poutre|fondation|semelle|chape)/g,'').replace(/(enduit|cr[ée]pi)s?\s+(?:de|du|des|sur|pour)\s+(?:la\s+|le\s+|les\s+|ce\s+|un\s+)?murs?/g,'$1').replace(/([\d.]+\s*m[²³])\s+(?:de\s+|d')(?:la\s+)?(dalle|mur|cl[oô]ture|enduit|cr[ée]pi|chape|fondation|semelle|b[ée]ton)/g,'$2 $1');
+ var parts=t.split(/[;\n]|,(?!\d)|\.(?!\d)|(?=\b(?:dalle|mur|cl[oô]ture|enduit|cr[ée]pi|chape|fondation|semelle|poteau|poutre|b[ée]ton)s?\b)/),out=[],surfMur=0;
+ parts.forEach(function(p){
+  var k=/dalle/.test(p)?'dalle':/mur|cl[oô]ture/.test(p)?'mur':/enduit|cr[ée]pi/.test(p)?'enduit':/chape/.test(p)?'chape':/fondation|semelle|poteau|poutre|b[ée]ton/.test(p)?'beton':0;if(!k)return;
+  var v=(p.match(/([\d.]+)\s*m³/)||[])[1],s=(p.match(/([\d.]+)\s*m²/)||[])[1],q=p.replace(/agglos?\s*(?:creux|pleins?)?\s*(?:de\s*)?\d+(\s*cm)?/g,''),c=(q.match(/([\d.]+)\s*cm/)||[])[1],
+   d=q.match(/([\d.]+)\s*m?\s*x\s*([\d.]+)(?:\s*m)?(?:\s*x\s*([\d.]+)\s*(cm)?)?/),e=c?c/100:0,a=/agglos?[^\d]{0,12}20|\b20\s*(creux|plein)/.test(p)?20:15,pl=/plein/.test(p);
+  if(d){s=s||d[1]*d[2];if(d[3])e=d[4]?d[3]/100:+d[3]}
+  s=+s||0;v=+v||0;
+  if(k==='mur'&&s)surfMur+=s;
+  if(k==='enduit'&&!s&&surfMur){s=surfMur*2;out.push({k:k,s:s,deux:1});return}
+  if(k==='dalle'){e=e||.12;v=v||s*e}else if(k==='chape'){e=e||.05;v=v||s*e}else if(k==='beton')v=v||s*e;
+  out.push({k:k,s:s,v:v,e:e,a:a,pl:pl})});
+ return out}
+function maj(){
+ var L=lire(txt.value),sac=0,sable=0,grav=0,ag={},vu=[],manque=[];
+ L.forEach(function(x){var P=1.05,m;
+  if(x.k==='mur'){if(!x.s){manque.push('la surface du mur');return}m=x.s*(x.a===20?.025:.02)*P;ag[x.a+(x.pl?' plein':' creux')]=(ag[x.a+(x.pl?' plein':' creux')]||0)+Math.ceil(x.s*12.5*P);sac+=m*7;sable+=m*1.6;vu.push('mur '+N(x.s,1)+' m²')}
+  else if(x.k==='enduit'){if(!x.s){manque.push("la surface de l'enduit");return}m=x.s*.015*P;sac+=m*7;sable+=m*1.6;vu.push('enduit '+N(x.s,1)+' m²'+(x.deux?' (deux faces du mur)':''))}
+  else if(!x.v)manque.push(x.k==='beton'?'le volume de béton en m³, ou les trois dimensions':'la surface de la '+x.k);
+  else if(x.k==='chape'){m=x.v*P;sac+=m*6;sable+=m*1.6;vu.push('chape '+(x.s?N(x.s,1)+' m² x '+N(x.e*100,1)+' cm':N(x.v,1)+' m³'))}
+  else{m=x.v*P;sac+=m*7;sable+=m*.65;grav+=m*1.2;vu.push((x.k==='dalle'?'dalle ':'béton ')+(x.k==='dalle'&&x.s?N(x.s,1)+' m² x '+N(x.e*100,1)+' cm':N(x.v,1)+' m³'))}});
+ var R=[];
+ if(sac){sac=Math.ceil(sac-1e-9);R.push(['Ciment',N(sac*.05,2)+' t',N(sac)+' sacs'])}
+ if(sable)R.push(['Sable','environ',N(sable,1)+' t']);if(grav)R.push(['Gravier','environ',N(grav,1)+' t']);
+ Object.keys(ag).forEach(function(k){R.push(['Agglos de '+k,'12,5 par m²',N(ag[k])])});
+ $('e-lib').textContent=vu.length?'Compris : '+vu.join(', ')+'.':'Votre liste de matériaux s\'affiche ici.';
+ $('e-lignes').innerHTML=R.map(function(r){return '<div><dt>'+r[0]+'<small>'+r[1]+'</small></dt><dd>'+r[2]+'</dd></div>'}).join('');
+ $('e-note').textContent=manque.length?'Précisez '+manque.join(' et ')+'.':!vu.length&&txt.value.trim()?'Je calcule les dalles, murs, enduits, chapes et bétons. Pour le reste, envoyez votre projet sur WhatsApp.':'';
+ $('e-wa').href='https://wa.me/2250758866886?text='+encodeURIComponent('Bonjour VRAICHAN, voici mon chantier :\n'+(txt.value.trim()||'')+(R.length?'\n\nEstimation de vraichan.com :\n- '+R.map(function(r){return r[0]+' : '+r[2]}).join('\n- ').replace(/[\u00a0\u202f]/g,' '):'')+'\n\nMerci de me confirmer les quantités et le prix.');
+}
+txt.addEventListener('input',maj);
+$('e-ex').addEventListener('click',function(e){var x=e.target.getAttribute('data-x');if(x){txt.value=(txt.value.trim()?txt.value.trim()+', ':'')+x;maj()}});
+var S=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(S){var b=$('e-mic'),r=new S(),on=false;r.lang='fr-FR';b.hidden=false;
+ r.onresult=function(e){txt.value=(txt.value.trim()?txt.value.trim()+', ':'')+e.results[0][0].transcript;maj()};
+ r.onend=function(){on=false;$('e-mic-t').textContent='Dicter mon projet'};
+ r.onerror=function(e){if(e.error==='not-allowed')$('e-note').textContent='Le micro est bloqué : écrivez votre projet.'};
+ b.addEventListener('click',function(){if(on){r.stop();return}try{r.start();on=true;$('e-mic-t').textContent='Je vous écoute… touchez pour arrêter'}catch(x){}})}
 maj();
 })();
 </script>
