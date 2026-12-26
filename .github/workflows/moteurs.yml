@@ -1,0 +1,14 @@
+name: Prévenir les moteurs de recherche (IndexNow)
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','villa.html','payer.html','compte.html','sitemap.xml']
+  workflow_dispatch:
+jobs:
+  prevenir:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sleep 120
+          curl -sS -o /dev/null -w 'site %{http_code}\n' https://vraichan.com/sitemap.xml
+          curl -sS -w '\nindexnow %{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' https://api.indexnow.org/indexnow -d '{"host":"vraichan.com","key":"3bf480aee5d2b62335388d5309ffbb32","keyLocation":"https://vraichan.com/3bf480aee5d2b62335388d5309ffbb32.txt","urlList":["https://vraichan.com/","https://vraichan.com/villa.html","https://vraichan.com/payer.html","https://vraichan.com/compte.html"]}'
