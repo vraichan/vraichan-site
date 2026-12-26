@@ -1,5 +1,5 @@
 // Fonction serveur Supabase « envoyer-devis » : envoie par mail la demande que le client vient de faire sur le site ou l'appli.
-// PRÉPARÉE LE 26/12/2026. À installer : supabase/envois-devis.sql, puis cette fonction (sans vérification JWT), puis le secret RESEND_API_KEY
+// Écrite le 26/12/2026. Installation : supabase/envois-devis.sql, puis cette fonction (sans vérification JWT), puis le secret RESEND_DEVIS
 // (clé Resend limitée à l'envoi, collée par le gérant). Ensuite seulement : ENVOI_MAIL = true dans js/devis.js et dans l'appli.
 // Avec un mail : le client reçoit son récapitulatif, contact@ une copie cachée. Sans mail : contact@ seul est prévenu, avec un lien WhatsApp prêt.
 // Contre les abus : 40 demandes par jour, 3 par adresse, textes courts, aucun lien venu du visiteur.
@@ -47,7 +47,7 @@ export async function traiter(req: Request, env: (k: string) => string | undefin
     html: cadre(`<p>Ce client a donné seulement son WhatsApp : ${esc(nom)}, ${esc(tel)}.</p>${recap}${bouton(`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour ${nom}, ici VRAICHAN. Voici votre demande ${ref}.${lien ? `\n${lien}` : ""}\nNous confirmons le prix, le stock et la livraison avant tout paiement.`)}`, "Répondre sur WhatsApp")}`),
   };
   const r = await f("https://api.resend.com/emails", {
-    method: "POST", headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": `devis-${ref}` }, body: JSON.stringify(msg),
+    method: "POST", headers: { Authorization: `Bearer ${env("RESEND_DEVIS")}`, "Content-Type": "application/json", "Idempotency-Key": `devis-${ref}` }, body: JSON.stringify(msg),
   });
   if (!r.ok) { console.error("Resend", r.status); return rep("panne", 502); }
   return rep(mail ? "envoye" : "prevenu");
