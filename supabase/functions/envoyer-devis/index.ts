@@ -1,44 +1,57 @@
-// Fonction serveur Supabase « envoyer-devis » : envoie au client, par mail, le devis qu'il vient de demander sur le site ou l'appli.
-// PRÉPARÉE LE 26/12/2026, PAS INSTALLÉE : attend l'accord du gérant et la clé Resend (déjà utilisée pour les mails de compte).
-// À appeler par un déclencheur de la base (Database Webhook sur l'ajout d'une ligne dans « commandes »), jamais par le navigateur :
-// personne ne peut donc s'en servir pour écrire à n'importe qui.
-//   supabase functions deploy envoyer-devis --no-verify-jwt
-// Secrets : RESEND_API_KEY (clé Resend), DEVIS_CLE (mot au hasard, mis aussi dans l'en-tête « x-devis-cle » du déclencheur).
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Fonction serveur Supabase « envoyer-devis » : envoie par mail la demande que le client vient de faire sur le site ou l'appli.
+// PRÉPARÉE LE 26/12/2026. À installer : supabase/envois-devis.sql, puis cette fonction (sans vérification JWT), puis le secret RESEND_API_KEY
+// (clé Resend limitée à l'envoi, collée par le gérant). Ensuite seulement : ENVOI_MAIL = true dans js/devis.js et dans l'appli.
+// Avec un mail : le client reçoit son récapitulatif, contact@ une copie cachée. Sans mail : contact@ seul est prévenu, avec un lien WhatsApp prêt.
+// Contre les abus : 40 demandes par jour, 3 par adresse, textes courts, aucun lien venu du visiteur.
+const ICI = "contact@vraichan.com", PAGE = "https://vraichan.github.io/vraichan-app/devis.html#";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const rep = (etat: string, s = 200) => new Response(JSON.stringify({ etat }), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const texte = (s: unknown, n: number) => String(s ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
+const LIEN = /https?:|www\.|:\/\/|\b[a-z0-9-]{2,}\.(com|net|org|ru|cn|info|biz|xyz|top|io|ly|me|link|site|online|shop)\b/i;
 
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const rep = (t: string, s = 200) => new Response(t, { status: s });
-
-Deno.serve(async (req) => {
-  const cle = Deno.env.get("DEVIS_CLE");
-  if (!cle || req.headers.get("x-devis-cle") !== cle) return rep("Réservé à VRAICHAN", 403);
-  const { record } = await req.json().catch(() => ({ record: null }));
-  if (!record?.id) return rep("Commande manquante", 400);
-
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: c } = await admin.from("commandes")
-    .select("id, numero, statut, canal, detail, devis_pdf_url, clients(nom_contact, email)").eq("id", record.id).maybeSingle();
+export async function traiter(req: Request, env: (k: string) => string | undefined, f: typeof fetch = fetch): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return rep("refus", 405);
+  const brut = await req.text();
+  if (brut.length > 12000) return rep("refus", 413);
   // deno-lint-ignore no-explicit-any
-  const cl: any = c?.clients;
-  if (!c || c.statut !== "devis" || !["site", "appli"].includes(c.canal) || !cl?.email) return rep("Rien à envoyer");
-  // deno-lint-ignore no-explicit-any
-  const d: any = c.detail ?? {};
-  const lignes = (d.lignes ?? []).map((l: string[]) =>
-    `<tr><td style="padding:7px;border-bottom:1px solid #e1e6e3">${esc(l[0])}</td><td align="right" style="padding:7px;border-bottom:1px solid #e1e6e3">${esc(l[1])}</td></tr>`).join("");
-  const details = (d.details ?? []).filter((x: string) => !/^Réponse à envoyer/.test(x)).map((x: string) => `<li>${esc(x)}</li>`).join("");
-  // Le lien du devis n'est gardé que s'il mène à notre propre page.
-  const lien = String(c.devis_pdf_url ?? "").startsWith("https://vraichan.github.io/vraichan-app/devis.html#") ? c.devis_pdf_url : null;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1d2521">
-<p>Bonjour ${esc(cl.nom_contact)},</p><p>Nous avons bien reçu votre demande <b>${esc(c.numero)}</b>.</p>
-<table width="100%" style="border-collapse:collapse;font-size:14px">${lignes}</table>${details ? `<ul>${details}</ul>` : ""}
-${lien ? `<p><a href="${esc(lien)}" style="background:#f09a3e;color:#182416;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Voir mon devis</a></p>` : ""}
-<p>Nous confirmons le prix, le stock et la livraison avant votre paiement.</p>
-<p>VRAICHAN SARL<br>WhatsApp 05 64 16 04 29 / 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</p></div>`;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": `devis-${c.id}` },
-    body: JSON.stringify({ from: "VRAICHAN SARL <contact@vraichan.com>", to: [cl.email], bcc: ["contact@vraichan.com"], reply_to: "contact@vraichan.com", subject: `VRAICHAN – Votre devis ${c.numero}`, html }),
+  let q: any; try { q = JSON.parse(brut); } catch { return rep("refus", 400); }
+  const ref = texte(q?.ref, 20), nom = texte(q?.nom, 80), mail = texte(q?.mail, 120), tel = texte(q?.tel, 30), type = texte(q?.type, 90), lieu = texte(q?.lieu, 120);
+  const lignes: string[][] = (Array.isArray(q?.lignes) ? q.lignes : []).slice(0, 30).map((l: unknown[]) => [texte(l?.[0], 90), texte(l?.[1], 200)]);
+  const details: string[] = (Array.isArray(q?.details) ? q.details : []).slice(0, 15).map((x: unknown) => texte(x, 300)).filter((x: string) => x && !/^Réponse à envoyer/.test(x));
+  const chiffres = tel.replace(/\D/g, "");
+  if (!/^DV-[0-9]{6}-[A-Z0-9]{4}$/.test(ref) || nom.length < 2 || !type) return rep("refus", 400);
+  if (mail ? !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/i.test(mail) : chiffres.length < 8 || chiffres.length > 15) return rep("refus", 400);
+  if ([nom, type, lieu, ...lignes.flat(), ...details].some((x) => LIEN.test(x))) return rep("refus", 400);
+
+  const cle = env("SUPABASE_SERVICE_ROLE_KEY")!, r0 = await f(env("SUPABASE_URL") + "/rest/v1/rpc/reserver_envoi", {
+    method: "POST", headers: { apikey: cle, Authorization: "Bearer " + cle, "Content-Type": "application/json" }, body: JSON.stringify({ p_ref: ref, p_mail: mail }),
   });
-  if (!r.ok) { console.error("Resend", r.status, await r.text()); return rep("Mail non envoyé", 502); }
-  return rep("Mail envoyé");
-});
+  if (!r0.ok) { console.error("base", r0.status); return rep("panne", 502); }
+  const place = await r0.json();
+  if (place !== "ok") return rep(place === "deja" ? "deja" : "limite");
+
+  const lien = !q?.sansPdf && String(q?.lien ?? "").startsWith(PAGE) && /^[A-Za-z0-9_-]{20,9000}$/.test(String(q.lien).slice(PAGE.length)) ? String(q.lien) : "";
+  const tr = lignes.map((l) => `<tr><td style="padding:8px;border-bottom:1px solid #e1e6e3">${esc(l[0])}</td><td align="right" style="padding:8px;border-bottom:1px solid #e1e6e3"><b>${esc(l[1])}</b></td></tr>`).join("");
+  const recap = `<p style="font-size:17px"><b>${esc(type)}</b><br>Numéro : <b>${ref}</b></p><table width="100%" style="border-collapse:collapse;font-size:15px">${tr}</table>${details.length ? `<ul>${details.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${lieu ? `<p>Lieu : ${esc(lieu)}</p>` : ""}`;
+  const pied = `<p>VRAICHAN SARL, Abidjan<br>WhatsApp 05 64 16 04 29 / 07 58 86 68 86<br>Fixe 27 22 49 82 31<br>contact@vraichan.com</p>`;
+  const cadre = (h: string) => `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182416"><img src="https://vraichan.com/logo-email.png" alt="VRAICHAN" height="60">${h}</div>`;
+  const bouton = (u: string, t: string) => `<p><a href="${esc(u)}" style="background:#f09a3e;color:#182416;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
+  const wa = chiffres.length === 10 ? "225" + chiffres : chiffres;
+  const msg = mail ? {
+    from: `VRAICHAN SARL <${ICI}>`, to: [mail], bcc: [ICI], reply_to: ICI, subject: `Votre demande VRAICHAN ${ref}`,
+    html: cadre(`<p>Bonjour ${esc(nom)},</p><p>Merci. Nous avons bien reçu votre demande.</p>${recap}${lien ? bouton(lien, "Voir mon devis") : ""}<p>Nous confirmons le prix, le stock et la livraison par écrit. <b>Ne payez rien avant cette confirmation.</b></p><p>Pour changer quelque chose, répondez à ce mail.</p>${pied}`),
+  } : {
+    from: `VRAICHAN SARL <${ICI}>`, to: [ICI], subject: `Nouvelle demande ${ref} : répondre sur WhatsApp`,
+    html: cadre(`<p>Ce client a donné seulement son WhatsApp : ${esc(nom)}, ${esc(tel)}.</p>${recap}${bouton(`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour ${nom}, ici VRAICHAN. Voici votre demande ${ref}.${lien ? `\n${lien}` : ""}\nNous confirmons le prix, le stock et la livraison avant tout paiement.`)}`, "Répondre sur WhatsApp")}`),
+  };
+  const r = await f("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": `devis-${ref}` }, body: JSON.stringify(msg),
+  });
+  if (!r.ok) { console.error("Resend", r.status); return rep("panne", 502); }
+  return rep(mail ? "envoye" : "prevenu");
+}
+// deno-lint-ignore no-explicit-any
+const D = (globalThis as any).Deno;
+if (D?.serve) D.serve((req: Request) => traiter(req, (k) => D.env.get(k)));
