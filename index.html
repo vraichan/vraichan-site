@@ -626,5 +626,6 @@ if(Q.length){w.innerHTML='<b>👆 Combien ?</b><div>'+Q.map(q=>`<button type="bu
 if(wa){const x=new URL(h0);let T=x.searchParams.get('text')||'';const R=/^(- (?:Quantité|Nombre)[^:\n]*:).*$/m,v=lib+(pu?` (total affiché : ${ap?'dès ':''}${tot}, sans livraison)`.replace(/, sans livraison\)$/,/^agglo/.test(id)?')':', sans livraison)'):'');T=R.test(T)?T.replace(R,'$1 '+v):T+'\n- Quantité : '+v;x.search='?text='+encodeURIComponent(T);k.href=x.href}else{const x=new URL(h0);x.searchParams.set('t',q);k.href=x.href}}}
 D.querySelector('.pr').after(w,k)}D.showModal();D.scrollTop=0});
 D.addEventListener('click',e=>{if(e.target==D||e.target.closest('.x')||e.target.closest('a[href^="#"]'))D.close()})})()</script>
+<script src="js/nav.js"></script>
 </body>
 </html>
