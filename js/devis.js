@@ -5,7 +5,8 @@
   var d = document, WA = "2250758866886", BASE = "https://kcudisouwysvjtuqhlvq.supabase.co", CLE = "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl",
     REGISTRE = "https://docs.google.com/forms/d/e/1FAIpQLSd3ywPk0qtAkMg-VZYLWu62IgipcyeQwcHjoOKaGv2W6wMFyw/formResponse",
     CH = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.1896316050", tel: "entry.551562255", mail: "entry.558758367", lieu: "entry.553847820", details: "entry.685000502" },
-    PAGE = "https://vraichan.github.io/vraichan-app/devis.html", fen = null, retour = null;
+    PAGE = "https://vraichan.github.io/vraichan-app/devis.html", fen = null, retour = null,
+    ENVOI_MAIL = false; /* true seulement quand la fonction « envoyer-devis » est installée dans Supabase et essayée. */
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var mem = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) { return ""; } };
   var propre = function (s) { return String(s || "").replace(/[\u00a0\u202f]/g, " ").trim(); };
@@ -34,12 +35,18 @@
       body: JSON.stringify({ p_ref: q.ref, p_type: q.type, p_nom: q.nom, p_tel: q.tel, p_mail: q.mail, p_lieu: q.lieu || "", p_lignes: q.lignes, p_details: q.details.concat(rep), p_lien: q.lien, p_canal: "site" }) }).then(function (r) { if (!r.ok) throw new Error("base " + r.status); })));
     return Promise.all(envois.map(function (p) { return p.then(function () { return true; }, function () { return false; }); })).then(function (r) { return r.indexOf(true) >= 0; });
   }
+  /* Envoi automatique par mail : on dit « parti » seulement si le service répond « envoye ». */
+  function envoyerMail(q) {
+    if (!ENVOI_MAIL) return;
+    minuteur(fetch(BASE + "/functions/v1/envoyer-devis", { method: "POST", headers: { "Content-Type": "application/json", apikey: CLE }, body: JSON.stringify({ ref: q.ref, type: q.type, nom: q.nom, tel: q.tel, mail: q.mail, lieu: q.lieu, lignes: q.lignes, details: q.details, lien: q.lien, sansPdf: !!q.sansPdf }) }).then(function (r) { return r.json(); }))
+      .then(function (r) { var z = fen && fen.querySelector("[data-mail]"); if (r.etat === "envoye" && z) z.textContent = "✉️ C'est parti aussi par mail à " + q.mail + ". Regardez dans les indésirables si vous ne le voyez pas."; }, function () {});
+  }
   function messageWa(q) { return "Bonjour VRAICHAN, je vous écris pour ma demande " + q.ref + " :\n" + q.type + q.lignes.map(function (l) { return "\n- " + l[0] + " : " + l[1]; }).join("") + q.details.map(function (x) { return "\n- " + x; }).join("") + "\n\nNom : " + q.nom; }
   function fenetre() {
     if (fen) return fen;
     var s = d.createElement("style");
     s.textContent = "#dvf{margin:auto;border:0;border-radius:16px;padding:0;width:min(480px,calc(100vw - 20px));max-height:92vh;max-height:92dvh;overflow:auto;color:#182416;background:#fff;font-size:17px;line-height:1.4}#dvf::backdrop{background:rgba(10,20,8,.65)}#dvf .c{padding:18px 18px 22px}#dvf h3{font-size:23px;line-height:1.2;margin:0 52px 6px 0;color:#24471b}#dvf p{margin:0 0 12px}#dvf .x{position:sticky;top:8px;float:right;margin:8px 8px 0 0;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:0;background:#24471b;color:#fff;font-size:22px;cursor:pointer;z-index:2}" +
-      "#dvf dl+form{margin-top:4px}#dvf label{display:block;font-weight:700;margin:0 0 12px;font-size:16px}#dvf label small{display:block;font-weight:500;color:#566251;font-size:14.5px}#dvf input,#dvf textarea{display:block;width:100%;box-sizing:border-box;min-height:50px;font:inherit;font-weight:500;padding:10px 12px;margin-top:4px;border:1.5px solid #9aa894;border-radius:10px;background:#fff;color:#182416}#dvf .bad{border-color:#b3261e}#dvf .err{color:#b3261e;font-weight:700}#dvf .err:empty{display:none}" +
+      "#dvf dl+form{margin-top:4px}#dvf label{display:block;font-weight:700;margin:0 0 12px;font-size:16px}#dvf label small{display:block;font-weight:500;color:#566251;font-size:14.5px}#dvf input,#dvf textarea{display:block;width:100%;box-sizing:border-box;min-height:50px;font:inherit;font-weight:500;padding:10px 12px;margin-top:4px;border:1.5px solid #9aa894;border-radius:10px;background:#fff;color:#182416}#dvf .bad{border-color:#b3261e}#dvf .err{color:#b3261e;font-weight:700}#dvf .err:empty,#dvf [data-mail]:empty{display:none}" +
       "#dvf .b{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:56px;margin:10px 0 0;padding:10px 14px;border:0;border-radius:12px;background:#f09a3e;color:#182416;font:inherit;font-size:18px;font-weight:800;text-decoration:none;text-align:center;cursor:pointer}#dvf .b.s{background:#fff;color:#157a3c;border:2px solid #157a3c;font-size:16.5px;min-height:50px}#dvf .b.f{background:none;color:#24471b;text-decoration:underline;font-size:16px;min-height:44px}#dvf .b[disabled]{opacity:.6}" +
       "#dvf dl{margin:0 0 12px;border:1px solid #d9e0d5;border-radius:12px;overflow:hidden}#dvf dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 12px;border-bottom:1px solid #e6ebe3}#dvf dl div:last-child{border:0}#dvf dt{font-weight:600;overflow-wrap:anywhere}#dvf dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:42%}#dvf dl .t{background:#edf3e8;font-size:19px}#dvf dl .t dt,#dvf dl .t dd{font-weight:800}#dvf .num{display:inline-block;background:#edf3e8;border-radius:8px;padding:4px 10px;font-weight:800}";
     d.head.appendChild(s);
@@ -56,7 +63,7 @@
   function fini(q) {
     var prix = q.lignes.some(function (l) { return /^total/i.test(l[0]) && /\d/.test(l[1]); });
     var f = montrer('<h3 tabindex="-1">' + esc(q.titre || (prix ? "Voici votre devis" : "Demande reçue")) + '</h3><p>Merci ' + esc(q.nom) + '. Votre numéro : <span class="num">' + q.ref + "</span></p>" + liste(q) +
-      "<p>" + (q.sansPdf ? "" : prix ? "Prix affichés aujourd'hui sur le site. Nous confirmons le prix, le stock et la livraison avant votre paiement. " : /devis|prix/i.test(q.type) ? "Nous préparons le prix. Ne payez rien avant notre réponse. " : "Nous étudions votre demande. ") + "Nous vous répondons <b>" + esc(canaux(q)) + "</b>.</p>" +
+      "<p>" + (q.sansPdf ? "" : prix ? "Prix affichés aujourd'hui sur le site. Nous confirmons le prix, le stock et la livraison avant votre paiement. " : /devis|prix/i.test(q.type) ? "Nous préparons le prix. Ne payez rien avant notre réponse. " : "Nous étudions votre demande. ") + "Nous vous répondons <b>" + esc(canaux(q)) + "</b>.</p><p data-mail role=\"status\"></p>" +
       (q.sansPdf ? "" : '<button type="button" class="b" data-pdf>⬇️ Télécharger en PDF</button>') +
       '<a class="b s" target="_blank" rel="noopener" href="https://wa.me/' + WA + "?text=" + encodeURIComponent(messageWa(q)) + '">💬 Discuter sur WhatsApp, si vous voulez</a><button type="button" class="b f">Fermer</button>');
     f.querySelector("h3").focus();
@@ -72,7 +79,7 @@
     q.tel = q.tel || ""; q.mail = q.mail || ""; q.lieu = q.lieu || "";
     mem("vraichan_nom", q.nom); if (q.tel) mem("vraichan_tel", q.tel); if (q.mail) mem("vraichan_mail", q.mail);
     return enregistrer(q).then(function (ok) {
-      if (ok) { fini(q); return true; }
+      if (ok) { fini(q); envoyerMail(q); return true; }
       return false;
     });
   }
