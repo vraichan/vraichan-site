@@ -6,7 +6,7 @@
     REGISTRE = "https://docs.google.com/forms/d/e/1FAIpQLSd3ywPk0qtAkMg-VZYLWu62IgipcyeQwcHjoOKaGv2W6wMFyw/formResponse",
     CH = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.1896316050", tel: "entry.551562255", mail: "entry.558758367", lieu: "entry.553847820", details: "entry.685000502" },
     PAGE = "https://vraichan.github.io/vraichan-app/devis.html", fen = null, retour = null,
-    ENVOI_MAIL = false; /* true seulement quand la fonction « envoyer-devis » est installée dans Supabase et essayée. */
+    ENVOI_MAIL = true; /* true seulement quand la fonction « envoyer-devis » est installée dans Supabase et essayée. */
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var mem = function (k, v) { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) { return ""; } };
   var propre = function (s) { return String(s || "").replace(/[\u00a0\u202f]/g, " ").trim(); };
