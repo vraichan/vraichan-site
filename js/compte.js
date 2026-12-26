@@ -51,6 +51,13 @@
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
   var produits = [], moi = null;
 
+  // Prévient VRAICHAN par son registre des demandes, sans envoyer le client sur WhatsApp (26/12/2026)
+  function prevenir(f) {
+    if (!window.VDevis) return;
+    VDevis.enregistrer({ type: "Ouverture de compte pro", nom: f.contact, tel: f.wa || f.tel || "", mail: f.mail || "", lieu: f.commune || "", registreSeul: true, sansPdf: true, details: [],
+      lignes: [["Raison sociale", f.raison], ["Type", f.type], ["RCCM", f.rccm || "–"], ["N° contribuable", f.ncc || "–"], ["Téléphone", f.tel], ["Quartier", f.quartier || "–"], ["Besoin par mois", f.besoin || "–"]] });
+  }
+
   // ---------- Inscription + demande ----------
   $("f-ouvrir").onsubmit = async function (e) {
     e.preventDefault();
@@ -68,8 +75,7 @@
     var q = await envoyerDemande(f);
     if (q.error) { msg("m-ouvrir", q.error.message); return; }
     msg("m-ouvrir", "Demande enregistrée.", true);
-    // Prévenir VRAICHAN tout de suite
-    window.open(wa(texteDemande(f) + "\n(Demande enregistrée sur vraichan.com/compte.html)"), "_blank");
+    prevenir(f);
     charger();
   };
 
@@ -109,7 +115,7 @@
       var garde = null; try { garde = JSON.parse(localStorage.getItem("vraichan_fiche") || "null"); } catch (x) {}
       if (garde && garde.contact) {   // fiche remplie avant la confirmation de l'e-mail : on l'envoie maintenant
         var q = await envoyerDemande(garde);
-        if (!q.error) { window.open(wa(texteDemande(garde) + "\n(Demande enregistrée sur vraichan.com/compte.html)"), "_blank"); return charger(); }
+        if (!q.error) { prevenir(garde); return charger(); }
       }
       voir("v-accueil");
       document.querySelector(".onglets").classList.add("cache");

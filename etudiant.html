@@ -34,11 +34,12 @@ button{background:#0d2a55;color:#fff;border:0;border-radius:10px;padding:16px;fo
   <label class="coche"><input type="checkbox" id="ok" required><span>J'ai cliqué sur le lien reçu par mail, j'ai choisi mon mot de passe et j'arrive à me connecter.</span></label>
   <div class="stop"><b>N'écrivez jamais votre mot de passe ici.</b> Notez-le chez vous. Si vous l'oubliez, cliquez sur « Mot de passe oublié » sur le site Études en France : vous en choisirez un nouveau.</div>
   <p id="err" role="alert"></p>
-  <button type="submit">Envoyer ma fiche sur WhatsApp</button>
-  <span class="note">WhatsApp s'ouvre avec votre fiche déjà écrite : appuyez sur Envoyer. Vos informations servent seulement à suivre votre dossier.</span>
+  <button type="submit">Envoyer ma fiche</button>
+  <span class="note">Vous recevez un numéro tout de suite. Vos informations servent seulement à suivre votre dossier.</span>
 </form>
 <p class="note" style="text-align:center;margin-top:18px">Sasso Conseil, une marque de VRAICHAN SARL. Agence privée indépendante de Campus France. Nous ne délivrons pas de visa.<br>WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</p>
 </main>
+<script src="js/devis.js"></script>
 <script>
 document.getElementById("f").addEventListener("submit",function(e){
   e.preventDefault();var v=function(i){return document.getElementById(i).value.trim()},er=document.getElementById("err"),m="",c="";
@@ -48,7 +49,11 @@ document.getElementById("f").addEventListener("submit",function(e){
   else if(v("mail").toLowerCase()!==v("mail2").toLowerCase()){m="Les deux adresses mail ne sont pas les mêmes.";c="mail2"}
   else if(!document.getElementById("ok").checked){m="Validez d'abord votre compte, puis cochez la case.";c="ok"}
   er.textContent=m;if(m){document.getElementById(c).focus();return}
-  location.href="https://wa.me/2250758866886?text="+encodeURIComponent("FICHE ÉTUDIANT – SASSO CONSEIL\nNom : "+v("nom")+"\nTéléphone : "+v("tel")+"\nMail du compte : "+v("mail")+"\nNuméro de dossier : "+(v("num")||"pas encore")+"\nCompte Études en France validé : oui");
+  var b=e.target.querySelector("button"),q=window.fiche=window.fiche||{};if(b.disabled)return;
+  q.type="Fiche étudiant (Sasso Conseil)";q.titre="Fiche reçue";q.sansPdf=true;q.registreSeul=true;q.nom=v("nom");q.tel=v("tel");q.mail=v("mail");
+  q.lignes=[["Mail du compte Études en France",v("mail")],["Numéro de dossier",v("num")||"pas encore"],["Compte Études en France validé","oui"]];q.details=[];
+  b.disabled=true;b.textContent="Envoi…";
+  VDevis.envoyer(q).then(function(ok){b.disabled=false;b.textContent="Envoyer ma fiche";if(ok)window.fiche=null;else er.textContent=VDevis.PANNE});
 });
 </script>
 </body></html>
