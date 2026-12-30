@@ -20,6 +20,7 @@
   <p><b>Orange Money</b> : au <b>07 58 86 68 86</b>. Vérifiez le nom VRAICHAN avant de valider.</p>
   <a class="btn l om" id="pv-om" href="tel:%23144*1%23">Payer avec Orange Money</a>
   <p class="muted" id="pv-om-aide" role="status"></p>
+  <p id="pv-om-montant" style="font-size:22px;font-weight:700;margin:4px 0"></p>
   <div class="pvb"><button type="button" class="btn l p" data-pv-copie="0758866886">Copier le numéro</button><button type="button" class="btn l p" data-pv-copie="montant">Copier le montant</button></div>
   <p><b>Virement ou dépôt à la banque</b> : le RIB s'affiche à la fin de votre commande. Vous ne l'avez pas ?</p>
   <div class="pvb"><a class="btn l" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0A-%20Nom%20%3A%20%0A-%20Commande%20ou%20devis%20n%C2%B0%20%3A%20">Demander le RIB sur WhatsApp</a><a class="btn l" href="mailto:contact@vraichan.com?subject=Demande%20de%20RIB&body=Bonjour%20VRAICHAN%2C%0A%0AJe%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0ANom%20%3A%20%0ACommande%20ou%20devis%20n%C2%B0%20%3A%20%0A">Demander le RIB par mail</a></div>
@@ -60,23 +61,25 @@
     $("pv-wave").href = WAVE + (n ? "?amount=" + n : ""); $("pv-wave").textContent = n ? "Payer " + fcfa(n) + " avec Wave" : "Payer avec Wave";
     $("pv-wave-aide").textContent = n > 2000000 ? "Un compte Wave de particulier est limité à 2 000 000 F. Au-delà, payez avec un compte Wave Business ou par virement." : n ? "Le montant part avec le bouton : rien à recopier dans Wave." : "Écrivez d'abord le montant : il part avec le bouton.";
   }
-  /* Orange Money (30/12/2026) : sans compte marchand, pas de lien avec le montant. Le bouton copie le montant et ouvre
-     le menu officiel de transfert #144*1# (codes Orange CI). L'iPhone refuse les codes avec # depuis une page : on l'explique. */
+  /* Orange Money (30/12/2026) : sans compte marchand, pas de lien avec le montant. Le bouton copie le numéro VRAICHAN et ouvre
+     le menu officiel de transfert #144*1# (codes Orange CI) ; le montant reste affiché en grand, avec « Copier le montant ».
+     L'iPhone refuse les codes avec # depuis une page : on l'explique. */
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
   function majOM() {
     var n = montant(), b = $("pv-om"); if (!b) return;
     b.textContent = n ? "Payer " + fcfa(n) + " avec Orange Money" : "Payer avec Orange Money";
     $("pv-om-aide").textContent = !n ? "Écrivez d'abord le montant." : IOS
-      ? "Sur iPhone, le bouton copie le montant. Composez ensuite #144*1#, tapez le 07 58 86 68 86, puis collez le montant."
-      : "Le bouton copie le montant et ouvre #144*1# : choisissez le transfert, tapez le 07 58 86 68 86, puis collez le montant.";
+      ? "Sur iPhone, le bouton copie notre numéro. Composez ensuite #144*1#, collez le numéro, puis tapez le montant ci-dessous."
+      : "Le bouton copie notre numéro et ouvre #144*1# : collez le numéro, puis tapez le montant ci-dessous.";
+    $("pv-om-montant").textContent = n ? "Montant : " + fcfa(n) : "";
   }
   if ($("pv-om")) $("pv-om").addEventListener("click", function (e) {
     var n = montant();
     if (!n) { e.preventDefault(); $("pv-om-aide").textContent = "Écrivez d'abord le montant à payer, juste au-dessus."; $("pv-montant").focus(); return; }
     $("pv-moyen").value = "Orange Money";
     if (IOS) e.preventDefault();
-    var fait = function () { $("pv-om-aide").textContent = "Montant " + fcfa(n) + " copié. " + (IOS ? "Composez #144*1#, tapez le 07 58 86 68 86, puis collez le montant." : "Dans le menu, tapez le 07 58 86 68 86, puis collez le montant."); };
-    try { navigator.clipboard.writeText(String(n)).then(fait, fait); } catch (x) { fait(); }
+    var fait = function () { $("pv-om-aide").textContent = "Numéro 07 58 86 68 86 copié. " + (IOS ? "Composez #144*1#, collez le numéro, puis tapez " + fcfa(n) + "." : "Dans le menu, collez le numéro, puis tapez " + fcfa(n) + "."); };
+    try { navigator.clipboard.writeText("0758866886").then(fait, fait); } catch (x) { fait(); }
   });
   $("pv-montant").addEventListener("input", majOM);
   $("pv-montant").addEventListener("input", majWave);
