@@ -4,7 +4,7 @@
 <meta name="description" content="Payez votre commande VRAICHAN par Wave, Orange Money, virement ou chèque, et envoyez votre preuve de paiement par WhatsApp ou par mail.">
 <link rel="canonical" href="https://vraichan.com/payer.html"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="js/espace.css?v=20261222">
-<style>.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:12px 0 4px}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}body{font-size:17px}main .wrap{max-width:760px}.carte h2{margin-top:0}.carte p{margin:10px 0}.pvf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}label{font-size:16px}input,select{min-height:48px}footer{padding:20px 0}@media(max-width:600px){.pvb .btn{width:100%}}</style></head><body>
+<style>.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:12px 0 4px}.om{background:#ff7900!important;border-color:#ff7900!important;color:#111!important;margin:6px 0 4px}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}body{font-size:17px}main .wrap{max-width:760px}.carte h2{margin-top:0}.carte p{margin:10px 0}.pvf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}label{font-size:16px}input,select{min-height:48px}footer{padding:20px 0}@media(max-width:600px){.pvb .btn{width:100%}}</style></head><body>
 <header><div class="wrap"><a href="./"><img src="logo.png" alt="VRAICHAN, retour au site"></a>
 <nav><a href="./">Accueil</a><a href="https://vraichan.github.io/vraichan-app/">Commander</a><a href="compte.html">Compte pro</a></nav></div></header>
 <main><div class="wrap">
@@ -18,6 +18,8 @@
   <a class="btn l wv" id="pv-wave" href="https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/" target="_blank" rel="noopener">Payer avec Wave</a>
   <p class="muted" id="pv-wave-aide" role="status"></p>
   <p><b>Orange Money</b> : au <b>07 58 86 68 86</b>. Vérifiez le nom VRAICHAN avant de valider.</p>
+  <a class="btn l om" id="pv-om" href="tel:%23144*1%23">Payer avec Orange Money</a>
+  <p class="muted" id="pv-om-aide" role="status"></p>
   <div class="pvb"><button type="button" class="btn l p" data-pv-copie="0758866886">Copier le numéro</button><button type="button" class="btn l p" data-pv-copie="montant">Copier le montant</button></div>
   <p><b>Virement ou dépôt à la banque</b> : le RIB s'affiche à la fin de votre commande. Vous ne l'avez pas ?</p>
   <div class="pvb"><a class="btn l" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0A-%20Nom%20%3A%20%0A-%20Commande%20ou%20devis%20n%C2%B0%20%3A%20">Demander le RIB sur WhatsApp</a><a class="btn l" href="mailto:contact@vraichan.com?subject=Demande%20de%20RIB&body=Bonjour%20VRAICHAN%2C%0A%0AJe%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0ANom%20%3A%20%0ACommande%20ou%20devis%20n%C2%B0%20%3A%20%0A">Demander le RIB par mail</a></div>
@@ -58,6 +60,25 @@
     $("pv-wave").href = WAVE + (n ? "?amount=" + n : ""); $("pv-wave").textContent = n ? "Payer " + fcfa(n) + " avec Wave" : "Payer avec Wave";
     $("pv-wave-aide").textContent = n > 2000000 ? "Un compte Wave de particulier est limité à 2 000 000 F. Au-delà, payez avec un compte Wave Business ou par virement." : n ? "Le montant part avec le bouton : rien à recopier dans Wave." : "Écrivez d'abord le montant : il part avec le bouton.";
   }
+  /* Orange Money (30/12/2026) : sans compte marchand, pas de lien avec le montant. Le bouton copie le montant et ouvre
+     le menu officiel de transfert #144*1# (codes Orange CI). L'iPhone refuse les codes avec # depuis une page : on l'explique. */
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function majOM() {
+    var n = montant(), b = $("pv-om"); if (!b) return;
+    b.textContent = n ? "Payer " + fcfa(n) + " avec Orange Money" : "Payer avec Orange Money";
+    $("pv-om-aide").textContent = !n ? "Écrivez d'abord le montant." : IOS
+      ? "Sur iPhone, le bouton copie le montant. Composez ensuite #144*1#, tapez le 07 58 86 68 86, puis collez le montant."
+      : "Le bouton copie le montant et ouvre #144*1# : choisissez le transfert, tapez le 07 58 86 68 86, puis collez le montant.";
+  }
+  if ($("pv-om")) $("pv-om").addEventListener("click", function (e) {
+    var n = montant();
+    if (!n) { e.preventDefault(); $("pv-om-aide").textContent = "Écrivez d'abord le montant à payer, juste au-dessus."; $("pv-montant").focus(); return; }
+    $("pv-moyen").value = "Orange Money";
+    if (IOS) e.preventDefault();
+    var fait = function () { $("pv-om-aide").textContent = "Montant " + fcfa(n) + " copié. " + (IOS ? "Composez #144*1#, tapez le 07 58 86 68 86, puis collez le montant." : "Dans le menu, tapez le 07 58 86 68 86, puis collez le montant."); };
+    try { navigator.clipboard.writeText(String(n)).then(fait, fait); } catch (x) { fait(); }
+  });
+  $("pv-montant").addEventListener("input", majOM);
   $("pv-montant").addEventListener("input", majWave);
   $("pv-wave").addEventListener("click", function (e) {
     if (!montant()) { e.preventDefault(); $("pv-wave-aide").textContent = "Écrivez d'abord le montant à payer, juste au-dessus."; $("pv-montant").focus(); return; }
@@ -72,7 +93,7 @@
   }; });
   var j = new Date(); $("pv-date").value = j.getFullYear() + "-" + ("0" + (j.getMonth() + 1)).slice(-2) + "-" + ("0" + j.getDate()).slice(-2);
   try { var u = new URLSearchParams(location.search); if (u.get("ref")) { $("pv-ref").value = u.get("ref").slice(0, 40); } if (/^\d{1,12}$/.test(u.get("montant") || "")) { $("pv-montant").value = u.get("montant"); } } catch (e) {}
-  majWave();
+  majWave(); majOM();
   function message() {
     var err = $("pv-erreur"), trou = !$("pv-nom").value.trim() ? ["pv-nom", "Écrivez votre nom."] : !$("pv-ref").value.trim() ? ["pv-ref", "Écrivez le numéro de votre commande ou de votre devis."] : !montant() ? ["pv-montant", "Écrivez le montant."] : !$("pv-date").value ? ["pv-date", "Indiquez la date du paiement."] : null;
     err.textContent = trou ? trou[1] : "";
