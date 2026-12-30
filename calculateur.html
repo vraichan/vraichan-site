@@ -32,8 +32,8 @@ var P=[["Ciment","Dangote 32.5R","t",75000,[[40,74500]],"Dangote",0],["Ciment","
 var $=function(i){return document.getElementById(i)},N=function(n){return n.toLocaleString('fr-FR')},F=function(n){return Math.round(n).toLocaleString('fr-FR').replace(/\s/g,'\u00a0')+'\u00a0F'};
 var L=[{i:1,q:25}];
 $('ville').innerHTML='<option value="">Sans livraison, je viens avec mon camion</option><option value="oui, à discuter avec vous">Livraison sur chantier (en option) : on en discute</option>';
-/* Sable de lagune : seulement au camion plein, 12, 18 ou 24 m³, soit 18, 27 ou 36 t (30/12/2026). */
-function qe(l){return l.a!=null&&l.q&&AUTRES[l.a]==='Sable de lagune'?Math.max(18,Math.ceil(l.q/9)*9):l.q}
+/* Sable de lagune : seulement au camion plein, 12, 18 ou 24 m³, soit environ 22, 33 ou 44 t, tonnage le plus faible (30/12/2026). */
+function qe(l){return l.a!=null&&l.q&&AUTRES[l.a]==='Sable de lagune'?Math.max(22,Math.ceil(l.q/11)*11):l.q}
 function calc(){var T={},R=[],A=[],tot=0,t=0,devis=false,v=$('ville').value;
  L.forEach(function(l){if(l.a==null&&P[l.i][5])T[P[l.i][5]]=(T[P[l.i][5]]||0)+l.q});
  L.forEach(function(l){if(l.a!=null){l.pu=PA[l.a];l.s=l.pu*qe(l);tot+=l.s;if(l.q){devis=true;R.push([AUTRES[l.a],N(qe(l))+' '+UN[l.a]+' x '+F(l.pu),l.s])}return}
@@ -41,7 +41,7 @@ function calc(){var T={},R=[],A=[],tot=0,t=0,devis=false,v=$('ville').value;
   if(v&&l.q&&p[6]===2)A.push(p[1]+' : pas de livraison, venez avec votre camion.')});
  Object.keys(T).forEach(function(m){var n=m==='Dangote'?25:20;if(T[m]&&T[m]<n)A.push('Ciment '+m+' : minimum '+n+' t, ajoutez '+N(n-T[m])+' t.');else if((m==='Dangote'||m==='Bélier')&&T[m]&&T[m]<40)A.push('Ciment '+m+' : la tonne baisse de 500 F dès 40 t.')});
  if(v&&t)A.push('La livraison se discute avec nous : elle n\'est pas dans ce total.');
- var fer=0;L.forEach(function(l){if(l.a!=null&&/^Fer/.test(AUTRES[l.a]))fer+=l.q;else if(l.a!=null&&l.q&&AUTRES[l.a]==='Sable de lagune')A.push('Sable de lagune : au camion plein, 18, 27 ou 36 t environ (12, 18 ou 24 m³). Compté : '+N(qe(l))+' t.');else if(l.a!=null&&l.q&&l.q<(UN[l.a]==='t'?20:1000))A.push(AUTRES[l.a]+' : dès '+(UN[l.a]==='t'?'20 t.':'1 000 pièces.'))});if(fer&&fer<20)A.push('Fer : 20 t au total, diamètres au choix.');
+ var fer=0;L.forEach(function(l){if(l.a!=null&&/^Fer/.test(AUTRES[l.a]))fer+=l.q;else if(l.a!=null&&l.q&&AUTRES[l.a]==='Sable de lagune')A.push('Sable de lagune : au camion plein, environ 22, 33 ou 44 t (12, 18 ou 24 m³). Compté : environ '+N(qe(l))+' t.');else if(l.a!=null&&l.q&&l.q<(UN[l.a]==='t'?20:1000))A.push(AUTRES[l.a]+' : dès '+(UN[l.a]==='t'?'20 t.':'1 000 pièces.'))});if(fer&&fer<20)A.push('Fer : 20 t au total, diamètres au choix.');
  if(devis)A.push('Fer, sable, gravier et agglos : prix et stock confirmés avant paiement.');
  return{R:R,A:A,tot:tot,v:v,devis:devis}}
 /* Noms du catalogue de l'appli : la commande s'ouvre déjà remplie (30/12/2026). Les tubes se commandent au mètre, par barre de 6 m. */
