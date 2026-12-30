@@ -331,14 +331,14 @@ footer a{color:#fff}
     </div>
     <div class="calc-r">
       <div aria-live="polite"><p id="c-lib"></p><dl id="c-lignes"></dl><p class="gros" id="c-total"></p><p id="c-det"></p><p id="c-note"></p></div>
-      <a class="btn wa" id="c-wa" href="https://wa.me/2250758866886" target="_blank" rel="noopener"><span class="e" aria-hidden="true">🧾</span>Recevoir ce devis</a>
-      <a class="suite" id="c-en" href="https://vraichan.github.io/vraichan-app/?profil=chantier">Commander en ligne, avec devis PDF et paiement</a>
+      <a class="btn wa" id="c-en" href="https://vraichan.github.io/vraichan-app/?profil=chantier"><span class="e" aria-hidden="true">🛒</span>Commander et payer</a>
+      <a class="suite" id="c-wa" href="https://wa.me/2250758866886" target="_blank" rel="noopener"><span class="e" aria-hidden="true">🧾</span>Recevoir ce devis</a>
       <a class="suite" href="https://vraichan.github.io/vraichan-app/">Autre ciment, fer, sable : ouvrir le catalogue</a>
     </div>
   </div>
   <ol class="etapes">
     <li><b><span class="e" aria-hidden="true">🛒</span>Vous envoyez votre commande</b><span>Sur le site, dans le catalogue ou par téléphone.</span></li>
-    <li><b>Vous payez</b><span>Au prix du site, par virement ou dépôt bancaire. Pas d'espèces.</span></li>
+    <li><b>Vous payez</b><span>Au prix du site, par virement, dépôt bancaire, chèque, Wave ou Orange Money. Pas d'espèces.</span></li>
     <li><b>Nous fixons le jour avec vous</b><span>Pour votre camion, ou pour la livraison si vous l'avez ajoutée.</span></li>
     <li><b><span class="e" aria-hidden="true">🚚</span>Vous chargez, ou nous livrons</b><span>Dès que l'argent est reçu sur notre compte.</span></li>
   </ol>
@@ -563,8 +563,8 @@ document.getElementById('f').addEventListener('submit',function(e){
 /* Calcul : prix du ciment seul, avec le camion du client ; la livraison se discute à part, sans prix affiché (décision du 26/12/2026). Mêmes prix et mêmes règles que le catalogue en ligne (vraichan-app) : changer les deux ensemble. */
 (function(){
 var CIMENTS=[
- {n:'Dangote CPJ 32.5R',u:'maçonnerie, enduits',p:75000,pal:[[40,74500]],min:25,minCam:25},
- {n:'Dangote CPJ 42.5N',u:'béton, dalles, poteaux',p:81000,pal:[[40,80500]],min:25,minCam:25}];
+ {n:'Dangote 32.5R',u:'maçonnerie, enduits',p:75000,pal:[[40,74500]],min:25,minCam:25},
+ {n:'Dangote 3X 42.5N',u:'béton, dalles, poteaux',p:81000,pal:[[40,80500]],min:25,minCam:25}];
 var $=function(i){return document.getElementById(i)},F=function(n){return Math.round(n).toLocaleString('fr-FR').replace(/\s/g,'\u00a0')+'\u00a0F'};
 $('c-ciment').innerHTML=CIMENTS.map(function(c,i){return '<option value="'+i+'"'+(i===1?' selected':'')+'>'+c.n+' : '+c.u+'</option>'}).join('');
 $('c-ville').innerHTML='<option value="camion" selected>Sans livraison, je viens avec mon camion</option><option value="livraison">Livraison sur chantier (en option) : on en discute</option>';

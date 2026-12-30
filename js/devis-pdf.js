@@ -63,7 +63,9 @@
     }
     tableau("Produits, quantités et prix", d.lignes || []);
     tableau("Détails", (d.details || []).map(function (x) { return [x]; }));
-    var note = couper(chiffre ? "Prix affichés en ligne à la date ci-dessus. VRAICHAN confirme le prix du jour, la disponibilité et la livraison avant votre paiement. Ce document n'est pas une facture." : "VRAICHAN vous répond avec le prix du jour et la disponibilité. Ne payez rien avant notre réponse. Ce document n'est pas une facture.", 10.5, 0, L - 2 * M - 24);
+    /* Commande de l'appli sans article à confirmer : le client peut payer tout de suite (30/12/2026). */
+    var payable = chiffre && /^Commande mat/.test(d.type || "") && !/confirmer/i.test((d.lignes || []).join(" ") + (d.details || []).join(" "));
+    var note = couper(payable ? "Prix affichés en ligne à la date ci-dessus. Vous pouvez payer dès maintenant ; enlèvement ou livraison après réception de l'argent sur notre compte. Ce document n'est pas une facture." : chiffre ? "Prix affichés en ligne à la date ci-dessus. VRAICHAN confirme le prix du jour, la disponibilité et la livraison avant votre paiement. Ce document n'est pas une facture." : "VRAICHAN vous répond avec le prix du jour et la disponibilité. Ne payez rien avant notre réponse. Ce document n'est pas une facture.", 10.5, 0, L - 2 * M - 24);
     place(note.length * 14 + 20); rect(M, y - note.length * 14 + 2, L - 2 * M, note.length * 14 + 14, "1 0.969 0.925");
     note.forEach(function (s) { txt(s, M + 12, y, 10.5); y -= 14; });
     /* Assemblage du fichier */
