@@ -202,7 +202,7 @@
   var REG = { wave: "Wave / Orange Money", virement: "Virement bancaire", cheque: "Chèque", especes: "Espèces" };
   function aideReglement() {
     var v = $("reglement").value, t;
-    if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Payez par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), puis envoyez la capture du paiement sur WhatsApp avec la référence de la commande. Encaissement validé par VRAICHAN à réception.";
+    if (v === "wave") t = C.PAIEMENT_ACTIF ? "Vous payez avec le bouton « Payer avec Wave » de la commande." : "Après la commande, touchez « Payer » dans vos commandes : le montant part avec le bouton Wave. Orange Money : 07 58 86 68 86 (VRAICHAN SARL). Encaissement validé par VRAICHAN à réception.";
     else if (v === "virement") t = texteVirement(false) + " Un dépôt au guichet sur ce compte convient aussi. Mettez la référence de la commande dans le libellé. Encaissement validé par VRAICHAN à réception.";
     else t = "Chèque à l'ordre de " + (C.ORDRE_CHEQUE || "VRAICHAN SARL") + ", remis au dépôt avant l'enlèvement ou la livraison. Encaissement validé par VRAICHAN.";
     $("aide-reglement").textContent = t;
@@ -261,6 +261,10 @@
       var retard = c.mode === "credit" && reste > 0 && c.echeance && c.echeance < auj && c.statut !== "annulee";
       var payer = C.PAIEMENT_ACTIF && (c.reglement || "wave") === "wave" && reste > 0 && c.statut !== "annulee"
         ? "<button class='btn o p' data-payer='" + c.id + "' data-reste='" + reste + "'>Payer avec " + esc(C.PAIEMENT_NOM) + "</button>" : ""
+      /* Sans paiement en ligne branché : page de paiement avec la référence et le montant déjà remplis. */
+      if (!C.PAIEMENT_ACTIF && c.reglement === "wave" && reste > 0 && c.statut !== "annulee")
+        payer = c.statut !== "confirmee" && c.statut !== "livree" && c.lignes.some(function (l) { return /big ?cim|gu[ée]pard|diamond/i.test(l.libelle); }) ? "<span class='muted'>Stock à confirmer avant de payer</span>"
+          : "<a class='btn o p' href='payer.html?ref=" + encodeURIComponent(c.ref) + "&amp;montant=" + Math.round(reste) + "'>Payer " + F(Math.round(reste)) + "</a>";
       if (c.reglement === "virement" && reste > 0 && c.statut !== "annulee")
         payer = "<a class='btn o p' href='paiement.html?c=" + encodeURIComponent(c.id) + "'>Payer par virement</a>";
       if (reste > 0 && c.statut !== "annulee") payer += " <button class='btn v p' data-preuve='" + esc(c.ref) + "'>Envoyer la preuve</button>";
