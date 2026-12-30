@@ -13,7 +13,7 @@
 .to{background:#f1f4ee;border-radius:12px;padding:18px;margin-top:22px}.to h2{margin-top:0}.to dl{margin:0}.to .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #d9e0d5}.to dt small{display:block;color:#4c5a48}.to dd{margin:0;font-weight:700;white-space:nowrap}
 .big{font-size:38px;font-weight:800;line-height:1.1;margin:14px 0 2px;color:#24471b}.av{list-style:none;padding:0;margin:10px 0;color:#8a3b00;font-weight:700}.se{background:#fff;color:#24471b;border:1.5px solid #24471b}.go{display:block;box-sizing:border-box;text-align:center;width:100%;min-height:56px;padding:16px;font-size:18px;margin-top:14px}footer{padding:20px 0}</style></head><body>
 <header><div class="wrap"><a href="./"><img src="logo.png" alt="VRAICHAN, retour au site"></a>
-<nav><a href="./#btp">Produits</a><a href="https://vraichan.github.io/vraichan-app/">Commander</a><a href="payer.html">Payer</a></nav></div></header>
+<nav><a href="./#btp">Produits</a><a data-vp="Panier" href="https://vraichan.github.io/vraichan-app/">Panier</a><a href="payer.html">Payer</a></nav></div></header>
 <main><div class="wrap">
 <h1>Calculez votre devis</h1>
 <p class="lead">Choisissez vos matériaux : le total s'affiche tout de suite.</p>
@@ -21,7 +21,7 @@
 <div class="ac"><button id="plus" type="button">➕ Ajouter un produit</button><button id="autre" type="button">🧱 Fer, sable, gravier, agglos</button></div>
 <label for="ville"><b>🚚 Livraison du ciment</b><select id="ville"></select></label>
 <section class="to" aria-live="polite"><h2>🧾 Votre estimation</h2><dl id="det"></dl><p class="big" id="tot"></p><p class="muted" id="sous"></p><ul class="av" id="avis"></ul>
-<a class="btn o go" id="cde" href="https://vraichan.github.io/vraichan-app/">🛒 Commander</a>
+<a class="btn o go" id="cde" href="https://vraichan.github.io/vraichan-app/">🛒 Ajouter au panier</a>
 <a class="btn go se" id="go" data-devis="Devis matériaux" data-bouton="Recevoir mon devis" href="https://wa.me/2250758866886">🧾 Recevoir ce devis</a></section>
 <p class="muted">Prix TTC. Prix du ciment seul, à charger à l'usine. Livraison sur chantier en option : on en discute ensemble, selon la ville et la quantité. Ciment Dangote : payable dès la commande. Les autres produits : prix et stock confirmés avant tout paiement.</p>
 </div></main>
@@ -46,7 +46,8 @@ function calc(){var T={},R=[],A=[],tot=0,t=0,devis=false,v=$('ville').value;
  return{R:R,A:A,tot:tot,v:v,devis:devis}}
 /* Noms du catalogue de l'appli : la commande s'ouvre déjà remplie (30/12/2026). Les tubes se commandent au mètre, par barre de 6 m. */
 var APPLI={'Dangote 32.5R':'Ciment Dangote CEM II 32.5R','Dangote 42.5N':'Ciment Dangote CEM II 42.5N','Bélier Extra 42.5':'Ciment Extra CEM II 42.5','Bélier Fangah 32.5':'Ciment Fangah CEM V 32.5','Bélier SuperBric 52.5':'Ciment SuperBric CEM I 52.5','Diamond 42.5N':'Ciment Diamond CPJ 42.5N'};
-function panier(){var t={};L.forEach(function(l){if(!l.q)return;var n,q=qe(l);if(l.a!=null){n=AUTRES[l.a];if(/^(Gravier|Sable concassé)/.test(n))n+=' (départ carrière)'}else{var p=P[l.i];n=APPLI[p[1]]||(p[5]?'Ciment ':'')+p[1];if(/6 m$/.test(p[2]))q*=6}t[n]=(t[n]||0)+q});
+function liste(){var t={};L.forEach(function(l){if(!l.q)return;var n,q=qe(l);if(l.a!=null){n=AUTRES[l.a];if(/^(Gravier|Sable concassé)/.test(n))n+=' (départ carrière)'}else{var p=P[l.i];n=APPLI[p[1]]||(p[5]?'Ciment ':'')+p[1];if(/6 m$/.test(p[2]))q*=6}t[n]=(t[n]||0)+q});return t}
+function panier(){var t=liste();
  var x=Object.keys(t).map(function(n){return n+'~'+t[n]}).join('|');return 'https://vraichan.github.io/vraichan-app/'+(x?'?panier='+encodeURIComponent(x)+'&mode='+($('ville').value?'livraison':'camion'):'')}
 function maj(){var c=calc();$('cde').href=panier();[].forEach.call($('lignes').children,function(e,k){var l=L[k];e.querySelector('.t').textContent=l.s==null?'à confirmer':F(l.s);e.querySelector('.pu').textContent=(l.a!=null?UN[l.a]:P[l.i][2])+' x '+F(l.pu)});
  $('det').innerHTML=c.R.map(function(r){return '<div class="r"><dt>'+r[0]+'<small>'+r[1]+'</small></dt><dd>'+(r[2]==null?'à confirmer':F(r[2]))+'</dd></div>'}).join('');
@@ -57,11 +58,14 @@ function draw(){$('lignes').innerHTML=L.map(function(l,k){var o=l.a!=null?AUTRES
  return '<div class="li" data-k="'+k+'"><select id="p'+k+'" aria-label="Produit '+(k+1)+'">'+o+'</select><button class="x" type="button" aria-label="Retirer ce produit">✕</button><div class="b"><input class="q" id="q'+k+'" type="number" min="0" inputmode="numeric" aria-label="Quantité" value="'+(l.q||'')+'"><span class="pu"></span><span class="t"></span></div></div>'}).join('');maj()}
 $('lignes').addEventListener('input',function(e){var l=L[e.target.closest('.li').dataset.k];if(e.target.tagName==='SELECT'){if(l.a!=null)l.a=+e.target.value;else l.i=+e.target.value}else l.q=Math.max(0,Math.floor(+e.target.value||0));maj()});
 $('lignes').addEventListener('click',function(e){if(e.target.className==='x'){L.splice(+e.target.closest('.li').dataset.k,1);draw()}});
+$('cde').onclick=function(e){var t=liste();if(!window.PANIER||!Object.keys(t).length)return;e.preventDefault();PANIER.ajouterListe(t,$('ville').value?'livraison':'camion')};
 $('plus').onclick=function(){var c=L.some(function(l){return l.i===0});L.push(c?{i:10,q:1}:{i:0,q:25});draw()};
 $('autre').onclick=function(){L.push({a:2,q:20});draw()};
 $('ville').onchange=maj;draw();
 })();</script>
 <script src="js/devis.js"></script>
+<script src="js/catalogue.js?v=6601af"></script>
+<script src="js/panier.js?v=1"></script>
 <script>window.goatcounter={path:location.pathname}</script>
 <script data-goatcounter="https://vraichan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
