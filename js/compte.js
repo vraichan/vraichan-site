@@ -152,16 +152,14 @@
   }
 
   // ---------- Commande ----------
-  /* Prix du ciment et transport séparés (décision du 24/12/2026). Dans la base, les lignes Dangote livrées comptent
-     le ciment et 4 000 F/t de transport jusqu'à Abidjan en un seul prix : ici on montre les deux, sans changer le total. */
+  /* Prix du ciment toujours seul (règle du 26/12/2026) : la livraison se discute à part, jamais dans le total.
+     Dans la base, d'anciennes lignes Dangote comptent encore le transport : elles ne sont plus proposées
+     quand la ligne « à charger à l'usine » de la même classe existe. */
   function dangoteCamion(p) { return /dangote/i.test(p.marque + " " + p.libelle) && /votre camion/i.test(p.libelle); }
   function transportInclus(p) { return /dangote/i.test(p.marque + " " + p.libelle) && !dangoteCamion(p) && (Number(p.prix) === 79000 || Number(p.prix) === 85000) ? 4000 : 0; }
-  /* Livraison en option (décision du 24/12/2026) : sans livraison, on montre la ligne Dangote à charger à l'usine ;
-     si le client ajoute la livraison, la ligne livrée la remplace. */
   function avecCamion() { return $("zone").value === "Avec mon camion"; }
   function produitsVisibles() {
-    var deux = produits.some(dangoteCamion) && produits.some(transportInclus);
-    return !deux ? produits : produits.filter(function (p) { return avecCamion() ? !transportInclus(p) : !dangoteCamion(p); });
+    return produits.filter(function (p) { return !transportInclus(p) || !produits.some(function (x) { return dangoteCamion(x) && classe(x) === classe(p); }); });
   }
   function optionsProduits() {
     return produitsVisibles().map(function (p) {
@@ -213,7 +211,7 @@
   function totalEstime() {
     var t = lignes().reduce(function (s, l) { var p = produits.find(function (x) { return x.code === l.code; }); return s + (p ? p.prix * l.qte : 0); }, 0);
     var tr = transportCommande();
-    $("detail-total").textContent = tr ? "Ciment : " + F(t - tr) + " · Livraison à Abidjan, en option : " + F(tr) + ($("zone").value === "Autre ville" ? " (autre ville : livraison ajustée par VRAICHAN)" : "") : "";
+    $("detail-total").textContent = tr ? "Ciment : " + F(t - tr) + " · Livraison à Abidjan, en option : " + F(tr) : t && !avecCamion() ? "Prix sans la livraison : on en discute ensemble, à part." : "";
     $("total").textContent = F(t);
     return t;
   }
@@ -221,10 +219,9 @@
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   function refusLivraison() {
     var zone = $("zone").value, ps = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(Boolean);
-    if (zone === "Avec mon camion") return ps.some(transportInclus) ? "Avec votre camion, prenez la ligne Dangote « à charger à l'usine » : vous n'avez pas de livraison à payer." : "";
-    if (ps.some(dangoteCamion)) return "Pour être livré, prenez la ligne Dangote avec livraison. La ligne « à charger à l'usine » est pour votre camion.";
-    var noms = lignes().map(function (l) { return produits.find(function (x) { return x.code === l.code; }); }).filter(function (p) {
-      var t = p ? [p.marque, p.libelle].join(" ") : ""; return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t)); }).map(function (p) { return p.libelle; });
+    if (zone === "Avec mon camion") return "";
+    var noms = ps.filter(function (p) {
+      var t = [p.marque, p.libelle].join(" "); return /b[ée]lier/i.test(t) || (zone === "Abidjan" && /gu[ée]pard/i.test(t)); }).map(function (p) { return p.libelle; });
     return noms.length ? noms.join(" et ") + " : seulement avec votre camion. Choisissez « Sans livraison, je viens avec mon camion », ou prenez du ciment Dangote pour être livré." : "";
   }
   function lieuComplet() { var z = $("zone").value, l = $("lieu").value.trim(); return z === "Avec mon camion" ? z : z + " : " + l; }
@@ -244,12 +241,12 @@
     if (r.error) { msg("m-commande", r.error.message); return; }
     var c = r.data[0];
     var reg = $("reglement").value;
-    msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme " + (avecCamion() ? "l'enlèvement." : "la livraison.") +
+    msg("m-commande", "Commande " + c.ref + " enregistrée (" + F(c.total) + "). VRAICHAN vous confirme " + (avecCamion() ? "l'enlèvement." : "la livraison et son prix, à part.") +
       (reg === "virement" ? " Libellé du virement : " + c.ref + ". Coordonnées et ordre de virement : bouton « Payer par virement » dans Mes commandes." : reg === "cheque" ? " Notez " + c.ref + " au dos du chèque." : ""), true);
     var tr = transportCommande();
     var detail = ls.map(function (l) { var p = produits.find(function (x) { return x.code === l.code; }); return "- " + (p ? p.libelle : l.code) + " : " + l.qte + " " + (p ? p.unite : ""); }).join("\n");
     window.open(wa("Bonjour VRAICHAN, nouvelle commande " + c.ref + " (" + moi.raison_sociale + ") :\n" + detail +
-      (tr ? "\nCiment : " + F(c.total - tr) + "\nLivraison à Abidjan, en option : " + F(tr) : "") + "\nTotal : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + (avecCamion() ? "\nSans livraison : je viens avec mon camion" : "\nLivraison : " + lieuComplet())), "_blank");
+      (tr ? "\nCiment : " + F(c.total - tr) + "\nLivraison à Abidjan, en option : " + F(tr) : "") + "\nTotal" + (tr || avecCamion() ? "" : ", sans la livraison") + " : " + F(c.total) + "\nPaiement : " + LIB[$("mode").value] + " – " + REG[$("reglement").value] + (avecCamion() ? "\nSans livraison : je viens avec mon camion" : "\nLivraison sur chantier, à discuter : " + lieuComplet())), "_blank");
     $("lignes").innerHTML = ""; ajouterLigne(); totalEstime();
     charger();
   };
