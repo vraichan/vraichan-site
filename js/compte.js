@@ -280,11 +280,29 @@
 
     var p = await sb.from("paiements_pro").select("*").order("cree_le", { ascending: false }).limit(100);
     var refs = {}; cs.forEach(function (c) { refs[c.id] = c.ref; });
+    niveauCredit(cs, p.data || []);
     var ps = (p.data || []).filter(function (x) { return x.statut !== "en_cours"; });
     $("t-paiements").innerHTML = ps.length ? ps.map(function (x) {
       return "<tr><td>" + D(x.confirme_le || x.cree_le) + "</td><td>" + esc(refs[x.commande_id] || "") + "</td><td>" + F(x.montant) +
         "</td><td>" + esc(x.moyen) + "</td><td><span class='badge " + x.statut + "'>" + LIB[x.statut] + "</span></td></tr>";
     }).join("") : "<tr><td colspan='5' class='muted'>Aucun paiement enregistré.</td></tr>";
+  }
+
+  // Niveau de crédit (js/niveaux-credit.js) : progression visible, le crédit reste sur dossier et validé par VRAICHAN.
+  function niveauCredit(cs, ps) {
+    var N = window.VRAICHAN_NIVEAUX; if (!N || !$("niv-texte")) return;
+    var r = N.calculer(cs, ps), t = [];
+    t.push("Commandes payées comptant : <b>" + r.comptant + "</b>. Commandes payées à temps : <b>" + r.aTemps + "</b>.");
+    if (r.niveau) t.push("Niveau atteint : <b>" + r.niveau.n + "</b>, crédit possible jusqu'à " + F(r.niveau.plafond) + ", sur dossier.");
+    if (r.suivant) t.push("Encore <b>" + r.manque + "</b> commande" + (r.manque > 1 ? "s" : "") + (r.suivant.comptant ? " payée" + (r.manque > 1 ? "s" : "") + " comptant" : " payée" + (r.manque > 1 ? "s" : "") + " à temps") + " pour le niveau " + r.suivant.n + " (jusqu'à " + F(r.suivant.plafond) + ").");
+    else t.push("Vous êtes au plus haut niveau.");
+    var auj = new Date().toISOString().slice(0, 10);
+    var retard = cs.some(function (c) { return c.mode === "credit" && c.statut !== "annulee" && c.echeance && c.echeance < auj && c.total - c.montant_paye > 0; });
+    if (retard) t.push("<b>Crédit bloqué</b> tant que la facture en retard n'est pas réglée.");
+    t.push("Votre plafond accordé aujourd'hui : <b>" + F(moi ? moi.plafond_credit : 0) + "</b>.");
+    $("niv-texte").innerHTML = t.join(" ");
+    var but = r.suivant ? (r.suivant.comptant || r.suivant.aTemps) : 1, fait = r.suivant ? (r.suivant.comptant ? r.comptant : r.aTemps) : 1;
+    $("niv-barre").style.width = Math.min(100, Math.round(fait / but * 100)) + "%";
   }
 
   // Preuve de virement ou de paiement : dépôt privé (supabase/preuves-paiement.sql), lisible par le client et l'équipe VRAICHAN.

@@ -12,7 +12,7 @@
 
   if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) { voir("v-config"); return; }
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
-  var clients = [], commandes = [], extra = {}, preuves = {}, filtre = "ouvertes";
+  var clients = [], commandes = [], paiementsTous = [], extra = {}, preuves = {}, filtre = "ouvertes";
   var auj = new Date().toISOString().slice(0, 10);
 
   $("f-connexion").onsubmit = async function (e) {
@@ -66,6 +66,8 @@
     clients = r1.data || [];
     var r2 = await sb.from("commandes_pro").select("*").order("cree_le", { ascending: false }).limit(500);
     commandes = r2.data || [];
+    var rp = await sb.from("paiements_pro").select("commande_id,cree_le,confirme_le,statut").limit(2000);
+    paiementsTous = rp.data || [];
     // Devis venus du site et de l'appli : client et produits sont dans la fiche commande (detail), pas dans lignes_commande.
     extra = {};
     var ids = commandes.map(function (c) { return c.id; });
@@ -133,11 +135,24 @@
   function comptantPayees(id) {
     return commandes.filter(function (c) { return c.client_id === id && c.mode === "comptant" && c.statut !== "annulee" && reste(c) <= 0; }).length;
   }
+  // Niveau de crédit atteint (js/niveaux-credit.js). Le bouton remplit seulement le plafond : rien ne s'enregistre sans « Enregistrer ».
+  function niveauClient(c) {
+    var N = window.VRAICHAN_NIVEAUX; if (!N) return "";
+    var ids = {}, cs = commandes.filter(function (x) { if (x.client_id === c.id) { ids[x.id] = 1; return true; } return false; });
+    var r = N.calculer(cs, paiementsTous.filter(function (p) { return ids[p.commande_id]; }));
+    var t = "<br>Payées à temps : " + r.aTemps + " · ";
+    if (!r.niveau) return t + "aucun niveau (encore " + r.manque + " payée" + (r.manque > 1 ? "s" : "") + " comptant)";
+    t += "<b>niveau " + r.niveau.n + " atteint</b>, jusqu'à " + F(r.niveau.plafond);
+    if (r.suivant) t += " (niveau " + r.suivant.n + " dans " + r.manque + " commande" + (r.manque > 1 ? "s" : "") + ")";
+    if (Number(c.plafond_credit) < r.niveau.plafond)
+      t += "<br><button type='button' class='btn o p c-niv' data-niveau='" + r.niveau.n + "' data-plafond='" + r.niveau.plafond + "'" + (r.niveau.cheque ? " data-cheque='1'" : "") + ">Valider le niveau " + r.niveau.n + "</button>";
+    return t;
+  }
   function tableClients() {
     $("t-clients").innerHTML = clients.length ? clients.map(function (c) {
       return "<tr data-id='" + c.id + "'><td><b>" + esc(c.raison_sociale) + "</b><br><span class='muted'>" + esc(c.type_client) +
         " · RCCM " + esc(c.rccm || "–") + " · NCC " + esc(c.ncc || "–") + "<br>" + esc(c.commune || "") + " " + esc(c.quartier || "") +
-        (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "<br><b>Commandes payées comptant : " + comptantPayees(c.id) + " / 2</b></span></td><td>" + esc(c.contact_nom) + "<br>" +
+        (c.besoin_mensuel ? "<br>Besoin : " + esc(c.besoin_mensuel) : "") + "<br><b>Commandes payées comptant : " + comptantPayees(c.id) + " / 2</b>" + niveauClient(c) + "</span></td><td>" + esc(c.contact_nom) + "<br>" +
         "<a href='tel:" + esc(c.telephone) + "'>" + esc(c.telephone) + "</a><br><span class='muted'>" + esc(c.email || "") + "</span></td>" +
         "<td><select class='c-s'>" + ["en_attente", "valide", "suspendu"].map(function (s) {
           return "<option value='" + s + "'" + (s === c.statut ? " selected" : "") + ">" + LIB[s] + "</option>"; }).join("") + "</select></td>" +
@@ -146,6 +161,14 @@
         "<td><textarea class='c-n' rows='2'>" + esc(c.note_interne || "") + "</textarea></td>" +
         "<td><button class='btn v p c-ok'>Enregistrer</button></td></tr>";
     }).join("") : "<tr><td colspan='7' class='muted'>Aucune demande pour l'instant.</td></tr>";
+    document.querySelectorAll("#t-clients .c-niv").forEach(function (b) {
+      b.onclick = function () {
+        var tr = b.closest("tr"); tr.querySelector(".c-p").value = b.dataset.plafond;
+        if (tr.querySelector(".c-s").value !== "valide") tr.querySelector(".c-s").value = "valide";
+        msg("m-gestion", "Plafond du niveau " + b.dataset.niveau + " mis dans la ligne : vérifiez le dossier" + (b.dataset.cheque ? " et notez le chèque de garantie" : "") + ", puis appuyez sur Enregistrer.", true);
+        tr.querySelector(".c-p").focus();
+      };
+    });
     document.querySelectorAll("#t-clients .c-ok").forEach(function (b) {
       b.onclick = async function () {
         var tr = b.closest("tr");
