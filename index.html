@@ -662,9 +662,9 @@ Object.keys(K).forEach(function(k){var g=d.getElementById(k),f=g&&g.querySelecto
 function montre(h){var c=h&&h.length>1&&d.getElementById(decodeURIComponent(h.slice(1))),g=c&&c.classList.contains('repli')&&c.closest('.court');if(g)g.classList.remove('court');return g&&c}
 d.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)montre(a.getAttribute('href'))},true);
 addEventListener('hashchange',function(){montre(location.hash)});var c=montre(location.hash);if(c)requestAnimationFrame(function(){c.scrollIntoView()})})()</script>
-<script src="js/devis-pdf.js"></script>
+<script src="js/devis-pdf.js?v=2"></script>
 <script src="js/devis.js"></script>
-<script src="js/nav.js"></script>
+<script src="js/nav.js?v=2"></script>
 <script>window.goatcounter={path:location.pathname}</script>
 <script data-goatcounter="https://vraichan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
