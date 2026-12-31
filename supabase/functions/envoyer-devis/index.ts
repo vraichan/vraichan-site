@@ -39,12 +39,14 @@ export async function traiter(req: Request, env: (k: string) => string | undefin
   const cadre = (h: string) => `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182416"><img src="https://vraichan.com/logo-email.png" alt="VRAICHAN" height="60">${h}</div>`;
   const bouton = (u: string, t: string) => `<p><a href="${esc(u)}" style="background:#f09a3e;color:#182416;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:bold;display:inline-block">${t}</a></p>`;
   const wa = chiffres.length === 10 ? "225" + chiffres : chiffres;
+  /* Commande de l'appli, prix ferme, sans article à confirmer : payable tout de suite, comme à l'écran (30/12/2026). */
+  const tout = lignes.flat().concat(details).join(" "), payable = /^Commande mat/.test(type) && /total[^\d]*\d/i.test(tout) && !/confirmer/i.test(tout);
   const msg = mail ? {
     from: `VRAICHAN SARL <${ICI}>`, to: [mail], bcc: [ICI], reply_to: ICI, subject: `Votre demande VRAICHAN ${ref}`,
-    html: cadre(`<p>Bonjour ${esc(nom)},</p><p>Merci. Nous avons bien reçu votre demande.</p>${recap}${lien ? bouton(lien, "Voir mon devis") : ""}<p>Nous confirmons le prix, le stock et la livraison par écrit. <b>Ne payez rien avant cette confirmation.</b></p><p>Pour changer quelque chose, répondez à ce mail.</p>${pied}`),
+    html: cadre(`<p>Bonjour ${esc(nom)},</p><p>Merci. Nous avons bien reçu votre demande.</p>${recap}${lien ? bouton(lien, "Voir mon devis") : ""}${payable ? "<p><b>Vous pouvez payer dès maintenant</b>, avec les moyens affichés à la fin de votre commande. Dès que l'argent est reçu, nous fixons le jour avec vous.</p>" : "<p>Nous confirmons le prix, le stock et la livraison par écrit. <b>Ne payez rien avant cette confirmation.</b></p>"}<p>Pour changer quelque chose, répondez à ce mail.</p>${pied}`),
   } : {
     from: `VRAICHAN SARL <${ICI}>`, to: [ICI], subject: `Nouvelle demande ${ref} : répondre sur WhatsApp`,
-    html: cadre(`<p>Ce client a donné seulement son WhatsApp : ${esc(nom)}, ${esc(tel)}.</p>${recap}${bouton(`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour ${nom}, ici VRAICHAN. Voici votre demande ${ref}.${lien ? `\n${lien}` : ""}\nNous confirmons le prix, le stock et la livraison avant tout paiement.`)}`, "Répondre sur WhatsApp")}`),
+    html: cadre(`<p>Ce client a donné seulement son WhatsApp : ${esc(nom)}, ${esc(tel)}.</p>${recap}${bouton(`https://wa.me/${wa}?text=${encodeURIComponent(`Bonjour ${nom}, ici VRAICHAN. Voici votre demande ${ref}.${lien ? `\n${lien}` : ""}\n${payable ? "Vous pouvez payer dès maintenant, avec les moyens affichés à la fin de votre commande." : "Nous confirmons le prix, le stock et la livraison avant tout paiement."}`)}`, "Répondre sur WhatsApp")}`),
   };
   const r = await f("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${env("RESEND_DEVIS")}`, "Content-Type": "application/json", "Idempotency-Key": `devis-${ref}` }, body: JSON.stringify(msg),
