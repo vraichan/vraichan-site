@@ -135,7 +135,7 @@ html,body{margin:0}.top{display:flex;gap:16px;justify-content:space-between;alig
 const $=i=>document.getElementById(i),DEF={mo:0,pis:0,ph:0,dom:0,ter:500,fac:20,sur:150,ch:4,niv:1,fin:'m',toit:'t',bud:40,px:{}};
 let S={...DEF},lev=0,roof=true,ang=.7;try{S={...DEF,...JSON.parse(localStorage.villaPub||'{}')}}catch(e){}
 const F=n=>Math.round(n).toLocaleString('fr-FR'),M=n=>(n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1}),d1=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
-const P={c42:81000,c32:75000,fer:545000,sab:6400,gra:7500,agg:500,pei:13000};
+const P={c42:81000,c32:75000,fer:545000,sab:8150,gra:8850,agg:500,pei:13000};
 const FIN={e:[150e3,220e3,'simple'],m:[200e3,350e3,'moyenne'],h:[300e3,500e3,'haut de gamme']};
 const ENT=r=>/^(Séjour|Réception)$/.test(r.n),HO=()=>S.ch>7,row=(items,x0,y,W,h)=>{const s=items.reduce((a,i)=>a+i[1],0);let x=x0;return items.map(([n,w])=>{const r={n,x,y,w:W*w/s,h};x+=r.w;return r})};
 function plan(){const A=S.sur/S.niv,maxW=S.fac-3;let W=Math.min(Math.sqrt(A*1.45),maxW),D=A/W;const c=1.2,hr=(D-c)*.47,hf=D-c-hr,L=[];
