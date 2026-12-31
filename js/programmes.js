@@ -19,7 +19,7 @@
   /* Numéro de semaine : change le lundi à 0 h, heure d'Abidjan. */
   function semaine(t) { return Math.floor((Math.floor((t || Date.now()) / 864e5) + 3) / 7); }
   function photos(p, t) { var n = p.ph.length / 2, k = semaine(t) % n * 2; return p.ph.slice(k).concat(p.ph.slice(0, k)); }
-  function url(id, w, h) { return "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=" + w + "&h=" + h + "&fit=crop"; }
+  function url(id, w, h) { return "https://images.pexels.com/photos/ID/pexels-photo-ID.jpeg?auto=compress&cs=tinysrgb&w=".replace(/ID/g, id) + w + "&h=" + h + "&fit=crop"; }
 
   /* Mêmes ratios que villa.html ; à partir de trois niveaux, fondations, poteaux et poutres plus forts. Hourdis : 8 au m² de dalle. */
   function qte(b) {
