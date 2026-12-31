@@ -93,7 +93,7 @@
   var BOUTONS = 'a.btn[href^="' + APPLI + '?"]';
   function libelles() {
     [].forEach.call(d.querySelectorAll(BOUTONS), function (a) {
-      var x = cible(a); if (!x) return; var o = dedans(x) || (!a.closest("dialog,.calc") && !!etat.l[x.n]), court = !!a.closest("li[data-m]"), t = court ? (o ? "✓" : "🛒") : o ? "Voir le panier" : "Ajouter au panier";
+      var x = cible(a); if (!x) return; var o = dedans(x) || (!a.closest("dialog,.calc") && !!etat.l[x.n]), court = !!a.closest("li[data-m]"), t = court ? (o ? "✓" : "🛒") : o ? "Voir le panier" : a.closest(".fiche") && matchMedia("(max-width:560px)").matches ? "Ajouter" : "Ajouter au panier";
       if (a.dataset.et === t) return; a.dataset.et = t; a.classList.toggle("dedans", o); a.textContent = t; a.setAttribute("aria-label", (o ? "Voir le panier : " : "Ajouter au panier : ") + x.n);
     });
     var c = calcul(), k = c.l.length;
