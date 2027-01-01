@@ -29,8 +29,8 @@
 function n(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.')}
 f.oninput=function(){var m=n(f.value).split(/\s+/).filter(Boolean),t=0;G.forEach(function(g){var c=0,T=n(g.querySelector('summary b').textContent);[].forEach.call(g.querySelectorAll('li'),function(l){var x=n(l.dataset.m),ok=m.every(function(w){return /^\d/.test(w)?new RegExp('(^|[^\\d])'+w).test(x):(x+' '+T).indexOf(w)>=0});l.hidden=!ok;if(ok)c++});g.hidden=!c;g.open=!!m.length&&c>0;t+=c});d.getElementById('vide').hidden=t>0};
 function o(){var e=d.getElementById(location.hash.slice(1));if(e&&e.classList.contains('g')){e.open=true;e.scrollIntoView()}}addEventListener('hashchange',o);o()})()</script>
-<script src="js/catalogue.js?v=34b2cf"></script>
-<script src="js/panier.js?v=2"></script>
+<script src="js/catalogue.js?v=7859c0"></script>
+<script src="js/panier.js?v=3"></script>
 <script>window.goatcounter={path:location.pathname}</script>
 <script data-goatcounter="https://vraichan.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

@@ -17,14 +17,14 @@
   /* Mêmes règles de quantité que l'appli. */
   function fixer(n, v) {
     var p = C.p[n], q = Math.ceil(Math.min(100000, Math.max(0, parseFloat(v) || 0)) / p.s) * p.s, mini = p.n || R.minMarque;
-    if (/^Granulats/.test(marque(p)) && q && q < mini) q = mini;
+    if (/^(Granulats|Équipement)/.test(marque(p)) && q && q < mini) q = mini;
     if (q) etat.l[n] = q; else delete etat.l[n];
     delete etat.parti;
   }
   function changer(n, sens) {
     var p = C.p[n], m = marque(p), q0 = etat.l[n] || 0, q = q0 + sens * p.s;
     if (sens > 0 && m === "Ciment Dangote" && !noms().some(function (x) { return marque(C.p[x]) === m; })) q = R.minDangote;
-    if (/^Granulats/.test(m) && sens < 0 && q < (p.n || R.minMarque)) q = 0;
+    if (/^(Granulats|Équipement)/.test(m) && sens < 0 && q < (p.n || R.minMarque)) q = 0;
     if (C.M.indexOf(m) >= 0 && q > 0 && q < R.minMarque) {
       var autres = noms().reduce(function (s, x) { return s + (x !== n && marque(C.p[x]) === m ? etat.l[x] : 0); }, 0);
       if (autres + q < R.minMarque) q = sens > 0 ? R.minMarque - autres : 0;
